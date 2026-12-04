@@ -1,7 +1,11 @@
 package pharmacy_management.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import pharmacy_management.entity.user;
 
-public interface UserRepository extends JpaRepository<user, Long> {
+import java.util.Optional;
+
+public interface UserRepository extends MongoRepository<user, String> {
+    Optional<user> findByEmail(String email);
+    boolean existsByEmail(String email);
 }

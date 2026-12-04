@@ -1,0 +1,21 @@
+[33mcommit 24328521fe6c33eb2eef73e9264dc15ea18b3630[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Merge: 42805d7 a281b77
+Author: Senindilithmini <298154210+Senindilithmini@users.noreply.github.com>
+Date:   Fri Dec 4 08:22:09 2026 +0530
+
+    Merge pharmacy management project
+
+ README.md                                          |  1 [32m+[m
+ mvnw                                               |  0
+ pom.xml                                            | 58 [32m++++++++++++[m[31m---[m
+ .../PharmacyManagementApplication.java             | 13 [32m++++[m
+ .../java/pharmacy_management/entity/address.java   | 42 [32m+++++++++++[m
+ .../java/pharmacy_management/entity/pharmacy.java  | 51 [32m+++++++++++++[m
+ src/main/java/pharmacy_management/entity/role.java | 38 [32m++++++++++[m
+ src/main/java/pharmacy_management/entity/user.java | 87 [32m++++++++++++++++++++++[m
+ .../repository/PharmacyRepository.java             |  7 [32m++[m
+ .../repository/UserRepository.java                 |  7 [32m++[m
+ src/main/java/pharmacy_management/user/User.java   |  0
+ src/main/resources/application.properties          | 13 [32m++[m[31m--[m
+ .../PharmacyManagementApplicationTests.java        | 13 [32m++++[m
+ 13 files changed, 312 insertions(+), 18 deletions(-)

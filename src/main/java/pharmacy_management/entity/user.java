@@ -1,39 +1,40 @@
 package pharmacy_management.entity;
 
-import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "users")
+@Document(collection = "users")
 public class user {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long userId;
-
-    @Column(nullable = false)
+    private String userId;
     private String fullName;
 
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
     private String email;
-
-    @Column(nullable = false)
     private String password;
-
     private String phone;
-
-    private boolean enabled = true;
-
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private String roleName; // ADMIN, PHARMACY_OWNER, USER
+    private boolean active = true;
 
     public user() {
     }
 
-    public Long getUserId() {
+    public user(String fullName, String email, String password, String phone, String roleName, boolean active) {
+        this.fullName = fullName;
+        this.email = email;
+        this.password = password;
+        this.phone = phone;
+        this.roleName = roleName;
+        this.active = active;
+    }
+
+    public String getUserId() {
         return userId;
     }
 
-    public void setUserId(Long userId) {
+    public void setUserId(String userId) {
         this.userId = userId;
     }
 
@@ -69,19 +70,19 @@ public class user {
         this.phone = phone;
     }
 
-    public boolean isEnabled() {
-        return enabled;
+    public String getRoleName() {
+        return roleName;
     }
 
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public boolean isActive() {
+        return active;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }
