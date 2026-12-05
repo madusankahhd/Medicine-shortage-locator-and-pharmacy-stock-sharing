@@ -1,0 +1,228 @@
+:root {
+    --primary-dark-blue: #0f294a;
+    --secondary-teal: #0d9488;
+    --bg-light-grey: #f1f5f9;
+    --card-white: #ffffff;
+    --text-dark: #0f294a;
+    --text-muted: #64748b;
+    --border-color: #cbd5e1;
+}
+
+.dashboard-page {
+    min-height: 100vh;
+    background-color: var(--bg-light-grey);
+    font-family: "Poppins", "Inter", sans-serif;
+    color: var(--text-dark);
+}
+
+.topbar {
+    background-color: var(--primary-dark-blue);
+    color: var(--card-white);
+    padding: 16px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.topbar-user {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}
+
+.logout-btn {
+    background-color: var(--secondary-teal);
+    color: var(--card-white);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    opacity: 0.92;
+}
+
+.dashboard-container {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.card {
+    background-color: var(--card-white);
+    border-radius: 12px;
+    padding: 24px;
+    border-top: 4px solid var(--secondary-teal);
+    box-shadow: 0 8px 20px rgba(15, 41, 74, 0.06);
+}
+
+.card h2 {
+    margin: 0 0 16px;
+    font-size: 1.15rem;
+    color: var(--primary-dark-blue);
+}
+
+.pharmacy-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.pharmacy-form input {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.pharmacy-form input:focus {
+    outline: none;
+    border-color: var(--secondary-teal);
+}
+
+.primary-btn {
+    background-color: var(--primary-dark-blue);
+    color: var(--card-white);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary-btn:hover {
+    background-color: var(--secondary-teal);
+}
+
+.form-submit {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.secondary-btn {
+    background-color: var(--secondary-teal);
+    color: var(--card-white);
+    border: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.list-header h2 {
+    margin: 0;
+}
+
+.pharmacy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.pharmacy-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 41, 74, 0.04);
+}
+
+.item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.item-top h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--primary-dark-blue);
+}
+
+.pharmacy-item p {
+    margin: 4px 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.pharmacy-item strong {
+    color: var(--text-dark);
+}
+
+.badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background-color: #e2e8f0;
+    color: var(--primary-dark-blue);
+}
+
+.badge-verified {
+    background-color: #ccfbf1;
+    color: #0f766e;
+}
+
+.badge-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.item-actions {
+    margin-top: 12px;
+}
+
+.item-actions select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+
+.alert-success {
+    background-color: #ccfbf1;
+    color: #0f766e;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.alert-error {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.muted-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
