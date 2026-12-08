@@ -49,7 +49,35 @@ public class PharmacyStockService {
     }
 
     // Delete stock
+ 
+
     public void deleteStock(Integer id) {
-        repository.deleteById(id);
+    repository.deleteById(id);
+   }
+
+    
+public boolean checkStockAvailability(
+        Integer pharmacyId,
+        Integer medicineId,
+        Integer requestedQuantity) {
+
+    if (requestedQuantity == null || requestedQuantity <= 0) {
+        return false;
     }
+
+    return repository
+            .findByPharmacyIdAndMedicineId(pharmacyId, medicineId)
+            .map(stock -> {
+                if (!Boolean.TRUE.equals(stock.getAvailableForSharing())) {
+                    return false;
+                }
+
+                int availableQuantity =
+                        stock.getTotalQuantity() - stock.getReservedQuantity();
+
+                return availableQuantity >= requestedQuantity;
+            })
+            .orElse(false);
+}
+
 }
