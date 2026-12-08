@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './App.css';
+
+const API_URL = 'http://localhost:8081/api/medicines';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('dashboard');
 
   // Medicine states
+  const [medicines, setMedicines] = useState([]);
+  const [loadingMedicines, setLoadingMedicines] = useState(true);
+  const [medicineError, setMedicineError] = useState('');
   const [showMedicineForm, setShowMedicineForm] = useState(false);
   const [selectedMedicine, setSelectedMedicine] = useState(null);
   const [editingMedicine, setEditingMedicine] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  // Supplier states
+  // Supplier states (frontend-only for now)
   const [suppliers, setSuppliers] = useState([
     {
       name: 'Healthguard Distributors',
@@ -41,47 +46,6 @@ function App() {
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [supplierSearch, setSupplierSearch] = useState('');
 
-  // Medicine sample data
-  const [medicines, setMedicines] = useState([
-    {
-      name: 'Paracetamol',
-      genericName: 'Paracetamol',
-      brandName: 'Panadol',
-      category: 'Pain Relief',
-      strength: '500mg',
-      dosageForm: 'Tablet',
-      description: 'Used to relieve pain and reduce fever.',
-    },
-    {
-      name: 'Amoxicillin',
-      genericName: 'Amoxicillin',
-      brandName: 'Amoxil',
-      category: 'Antibiotic',
-      strength: '250mg',
-      dosageForm: 'Capsule',
-      description: 'An antibiotic used to treat bacterial infections.',
-    },
-    {
-      name: 'Cetirizine',
-      genericName: 'Cetirizine',
-      brandName: 'Zyrtec',
-      category: 'Allergy',
-      strength: '10mg',
-      dosageForm: 'Tablet',
-      description: 'Used to relieve allergy symptoms.',
-    },
-    {
-      name: 'Omeprazole',
-      genericName: 'Omeprazole',
-      brandName: 'Losec',
-      category: 'Gastric',
-      strength: '20mg',
-      dosageForm: 'Capsule',
-      description: 'Used to reduce stomach acid.',
-    },
-  ]);
-
-  // Categories and dosage forms
   const categories = [
     'Pain Relief',
     'Antibiotic',
@@ -101,8 +65,43 @@ function App() {
     'Other',
   ];
 
-  // MEDICINE FUNCTIONS
+  // Convert backend medicine property names to frontend property names.
+  const formatMedicine = (medicine) => ({
+    medicineId: medicine.medicineId,
+    name: medicine.medicineName,
+    genericName: medicine.genericName,
+    brandName: medicine.brandName || '',
+    category: medicine.category,
+    strength: medicine.strength,
+    dosageForm: medicine.dosageForm,
+    description: medicine.description || '',
+  });
 
+  // LOAD MEDICINES FROM BACKEND
+  useEffect(() => {
+    const fetchMedicines = async () => {
+      try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error('Failed to load medicines');
+        }
+
+        const data = await response.json();
+        setMedicines(data.map(formatMedicine));
+        setMedicineError('');
+      } catch (error) {
+        console.error('Medicine loading error:', error);
+        setMedicineError('Unable to load medicines from the server.');
+      } finally {
+        setLoadingMedicines(false);
+      }
+    };
+
+    fetchMedicines();
+  }, []);
+
+  // MEDICINE FUNCTIONS
   const openAddForm = () => {
     setEditingMedicine(null);
     setShowMedicineForm(true);
@@ -113,48 +112,119 @@ function App() {
     setShowMedicineForm(true);
   };
 
-  const handleMedicineSubmit = (event) => {
+  // ADD (POST) AND EDIT (PUT) MEDICINE THROUGH BACKEND
+  const handleMedicineSubmit = async (event) => {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
 
     const medicineData = {
-      name: formData.get('medicineName'),
-      genericName: formData.get('genericName'),
-      brandName: formData.get('brandName'),
+      medicineName: formData.get('medicineName').trim(),
+      genericName: formData.get('genericName').trim(),
+      brandName: formData.get('brandName').trim(),
       category: formData.get('category'),
-      strength: formData.get('strength'),
+      strength: formData.get('strength').trim(),
       dosageForm: formData.get('dosageForm'),
-      description: formData.get('description'),
+      description: formData.get('description').trim(),
     };
 
-    if (editingMedicine) {
-      setMedicines((previous) =>
-        previous.map((medicine) =>
-          medicine === editingMedicine ? medicineData : medicine
-        )
-      );
-    } else {
-      setMedicines((previous) => [medicineData, ...previous]);
-    }
+    try {
+      const isEditing = Boolean(editingMedicine);
 
-    setShowMedicineForm(false);
-    setEditingMedicine(null);
+      const url = isEditing
+        ? `${API_URL}/${editingMedicine.medicineId}`
+        : API_URL;
+
+      const response = await fetch(url, {
+        method: isEditing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(medicineData),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to save medicine');
+      }
+
+      const savedMedicine = await response.json();
+      const formattedMedicine = formatMedicine(savedMedicine);
+
+      if (isEditing) {
+        setMedicines((previous) =>
+          previous.map((medicine) =>
+            medicine.medicineId === formattedMedicine.medicineId
+              ? formattedMedicine
+              : medicine
+          )
+        );
+
+        if (
+          selectedMedicine?.medicineId === formattedMedicine.medicineId
+        ) {
+          setSelectedMedicine(formattedMedicine);
+        }
+      } else {
+        setMedicines((previous) => [formattedMedicine, ...previous]);
+      }
+
+      setShowMedicineForm(false);
+      setEditingMedicine(null);
+
+      window.alert(
+        isEditing
+          ? 'Medicine updated successfully!'
+          : 'Medicine added successfully!'
+      );
+    } catch (error) {
+      console.error('Medicine save error:', error);
+      window.alert(
+        'Unable to save medicine. Please check the backend server and try again.'
+      );
+    }
   };
 
-  const handleDeleteMedicine = (medicineToDelete) => {
+  // DELETE MEDICINE FROM THE BACKEND
+  const handleDeleteMedicine = async (medicineToDelete) => {
     const confirmDelete = window.confirm(
       `Are you sure you want to delete ${medicineToDelete.name}?`
     );
 
-    if (confirmDelete) {
-      setMedicines((previous) =>
-        previous.filter((medicine) => medicine !== medicineToDelete)
+    if (!confirmDelete) return;
+
+    try {
+      const response = await fetch(
+        `${API_URL}/${medicineToDelete.medicineId}`,
+        {
+          method: 'DELETE',
+        }
       );
 
-      if (selectedMedicine === medicineToDelete) {
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to delete medicine');
+      }
+
+      setMedicines((previous) =>
+        previous.filter(
+          (medicine) => medicine.medicineId !== medicineToDelete.medicineId
+        )
+      );
+
+      if (
+        selectedMedicine?.medicineId === medicineToDelete.medicineId
+      ) {
         setSelectedMedicine(null);
       }
+
+      window.alert('Medicine deleted successfully!');
+    } catch (error) {
+      console.error('Medicine delete error:', error);
+      window.alert(
+        error.message ||
+          'Unable to delete medicine. Please check the backend server and try again.'
+      );
     }
   };
 
@@ -164,7 +234,7 @@ function App() {
     const matchesSearch =
       medicine.name.toLowerCase().includes(search) ||
       medicine.genericName.toLowerCase().includes(search) ||
-      medicine.brandName.toLowerCase().includes(search);
+      (medicine.brandName || '').toLowerCase().includes(search);
 
     const matchesCategory =
       selectedCategory === 'All' ||
@@ -173,8 +243,7 @@ function App() {
     return matchesSearch && matchesCategory;
   });
 
-  // SUPPLIER FUNCTIONS
-
+  // SUPPLIER FUNCTIONS (FRONTEND-ONLY)
   const openAddSupplierForm = () => {
     setEditingSupplier(null);
     setShowSupplierForm(true);
@@ -244,7 +313,6 @@ function App() {
   });
 
   // REPORT CALCULATIONS
-
   const categoryCounts = categories.map((category) => ({
     name: category,
     count: medicines.filter(
@@ -261,7 +329,6 @@ function App() {
 
   const getPercentage = (count) => {
     if (medicines.length === 0) return 0;
-
     return Math.round((count / medicines.length) * 100);
   };
 
@@ -271,10 +338,8 @@ function App() {
 
   return (
     <div className="dashboard">
-
       {/* SIDEBAR */}
       <aside className="sidebar">
-
         <div className="sidebar-brand">
           <div className="brand-icon">✚</div>
           <div>
@@ -286,7 +351,6 @@ function App() {
         <div className="nav-section-title">WORKSPACE</div>
 
         <nav className="sidebar-nav">
-
           <a
             className={currentPage === 'dashboard' ? 'active' : ''}
             onClick={() => setCurrentPage('dashboard')}
@@ -323,7 +387,6 @@ function App() {
             <span className="nav-icon">♧</span>
             Suppliers
           </a>
-
         </nav>
 
         <div className="sidebar-info">
@@ -333,7 +396,6 @@ function App() {
         </div>
 
         <div className="sidebar-bottom">
-
           <div className="admin-profile">
             <div className="admin-avatar">A</div>
             <div>
@@ -346,13 +408,11 @@ function App() {
             <span>⏻</span>
             Logout
           </a>
-
         </div>
       </aside>
 
       {/* MAIN CONTENT */}
       <main className="main-content">
-
         {/* DASHBOARD */}
         {currentPage === 'dashboard' && (
           <>
@@ -364,7 +424,6 @@ function App() {
             </header>
 
             <section className="stats-container">
-
               <div className="stat-card">
                 <h3>Total Medicines</h3>
                 <h2>{medicines.length}</h2>
@@ -388,7 +447,6 @@ function App() {
                 <h2>{suppliers.length}</h2>
                 <p>Registered suppliers</p>
               </div>
-
             </section>
 
             <section className="quick-actions">
@@ -398,11 +456,7 @@ function App() {
               </p>
 
               <div className="actions-container">
-
-                <button
-                  className="action-button"
-                  onClick={openAddForm}
-                >
+                <button className="action-button" onClick={openAddForm}>
                   <span>＋</span>
                   Add New Medicine
                 </button>
@@ -430,12 +484,10 @@ function App() {
                   <span>♧</span>
                   Manage Suppliers
                 </button>
-
               </div>
             </section>
 
             <section className="recent-medicines">
-
               <div className="section-header">
                 <div>
                   <h2>Recent Medicines</h2>
@@ -464,24 +516,42 @@ function App() {
                   </thead>
 
                   <tbody>
-                    {medicines.slice(0, 4).map((medicine, index) => (
-                      <tr key={index}>
-                        <td>{medicine.name}</td>
-                        <td>{medicine.genericName}</td>
-                        <td>{medicine.brandName}</td>
-                        <td>{medicine.category}</td>
-                        <td>{medicine.strength}</td>
-                        <td>{medicine.dosageForm}</td>
+                    {loadingMedicines ? (
+                      <tr>
+                        <td colSpan="6" className="no-results">
+                          Loading medicines...
+                        </td>
                       </tr>
-                    ))}
+                    ) : medicineError ? (
+                      <tr>
+                        <td colSpan="6" className="no-results">
+                          {medicineError}
+                        </td>
+                      </tr>
+                    ) : medicines.length > 0 ? (
+                      medicines.slice(0, 4).map((medicine, index) => (
+                        <tr key={medicine.medicineId || index}>
+                          <td>{medicine.name}</td>
+                          <td>{medicine.genericName}</td>
+                          <td>{medicine.brandName}</td>
+                          <td>{medicine.category}</td>
+                          <td>{medicine.strength}</td>
+                          <td>{medicine.dosageForm}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="6" className="no-results">
+                          No medicines available.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
-
             </section>
 
             <section className="bottom-sections">
-
               <div className="stock-overview">
                 <h2>Stock Overview</h2>
                 <p className="section-description">
@@ -489,7 +559,6 @@ function App() {
                 </p>
 
                 <div className="stock-content">
-
                   <div className="stock-chart">
                     <div className="chart-inner">
                       <h3>100%</h3>
@@ -498,7 +567,6 @@ function App() {
                   </div>
 
                   <div className="stock-legend">
-
                     <div className="legend-item">
                       <span className="legend-dot available-dot"></span>
                       <div>
@@ -522,7 +590,6 @@ function App() {
                         <p>10%</p>
                       </div>
                     </div>
-
                   </div>
                 </div>
               </div>
@@ -531,14 +598,11 @@ function App() {
                 <div className="help-icon">?</div>
                 <h2>Need Help?</h2>
                 <p>
-                  Contact our support team for assistance
-                  with medicine catalogue management.
+                  Contact our support team for assistance with medicine
+                  catalogue management.
                 </p>
-                <button className="help-button">
-                  Contact Support
-                </button>
+                <button className="help-button">Contact Support</button>
               </div>
-
             </section>
           </>
         )}
@@ -552,16 +616,12 @@ function App() {
                 <p>View and manage your medicine catalogue</p>
               </div>
 
-              <button
-                className="save-button"
-                onClick={openAddForm}
-              >
+              <button className="save-button" onClick={openAddForm}>
                 + Add New Medicine
               </button>
             </header>
 
             <section className="medicine-list-card">
-
               <div className="medicine-list-heading">
                 <div>
                   <h2>Medicine Catalogue</h2>
@@ -570,7 +630,6 @@ function App() {
               </div>
 
               <div className="medicine-filters">
-
                 <input
                   type="text"
                   className="medicine-search"
@@ -582,7 +641,9 @@ function App() {
                 <select
                   className="category-filter"
                   value={selectedCategory}
-                  onChange={(event) => setSelectedCategory(event.target.value)}
+                  onChange={(event) =>
+                    setSelectedCategory(event.target.value)
+                  }
                 >
                   <option value="All">All Categories</option>
                   {categories.map((category) => (
@@ -591,7 +652,6 @@ function App() {
                     </option>
                   ))}
                 </select>
-
               </div>
 
               <div className="table-container">
@@ -609,9 +669,21 @@ function App() {
                   </thead>
 
                   <tbody>
-                    {filteredMedicines.length > 0 ? (
+                    {loadingMedicines ? (
+                      <tr>
+                        <td colSpan="7" className="no-results">
+                          Loading medicines...
+                        </td>
+                      </tr>
+                    ) : medicineError ? (
+                      <tr>
+                        <td colSpan="7" className="no-results">
+                          {medicineError}
+                        </td>
+                      </tr>
+                    ) : filteredMedicines.length > 0 ? (
                       filteredMedicines.map((medicine, index) => (
-                        <tr key={index}>
+                        <tr key={medicine.medicineId || index}>
                           <td>{medicine.name}</td>
                           <td>{medicine.genericName}</td>
                           <td>{medicine.brandName}</td>
@@ -656,7 +728,6 @@ function App() {
                   </tbody>
                 </table>
               </div>
-
             </section>
           </>
         )}
@@ -679,7 +750,6 @@ function App() {
             </header>
 
             <section className="stats-container reports-stats">
-
               <div className="stat-card report-stat-card">
                 <div className="report-card-icon">💊</div>
                 <h3>Total Medicines</h3>
@@ -711,11 +781,9 @@ function App() {
                 <h2>{medicines.length > 0 ? 'Active' : 'Empty'}</h2>
                 <p>Current catalogue status</p>
               </div>
-
             </section>
 
             <section className="report-card">
-
               <div className="report-section-heading">
                 <div>
                   <h2>Medicines by Category</h2>
@@ -752,11 +820,9 @@ function App() {
                     ))}
                 </div>
               )}
-
             </section>
 
             <section className="report-card dosage-report">
-
               <div className="report-section-heading">
                 <div>
                   <h2>Medicines by Dosage Form</h2>
@@ -775,11 +841,9 @@ function App() {
                   </div>
                 ))}
               </div>
-
             </section>
 
             <section className="report-card">
-
               <div className="report-section-heading">
                 <div>
                   <h2>Catalogue Summary</h2>
@@ -803,7 +867,7 @@ function App() {
                   <tbody>
                     {medicines.length > 0 ? (
                       medicines.map((medicine, index) => (
-                        <tr key={index}>
+                        <tr key={medicine.medicineId || index}>
                           <td>{medicine.name}</td>
                           <td>{medicine.genericName}</td>
                           <td>{medicine.brandName}</td>
@@ -827,7 +891,6 @@ function App() {
                 <span>Total registered medicines</span>
                 <strong>{medicines.length}</strong>
               </div>
-
             </section>
           </>
         )}
@@ -841,17 +904,12 @@ function App() {
                 <p>Register and manage your pharmacy suppliers</p>
               </div>
 
-              <button
-                className="save-button"
-                onClick={openAddSupplierForm}
-              >
+              <button className="save-button" onClick={openAddSupplierForm}>
                 + Add New Supplier
               </button>
             </header>
 
-            {/* SUPPLIER SUMMARY */}
             <section className="stats-container supplier-stats">
-
               <div className="stat-card">
                 <h3>Total Suppliers</h3>
                 <h2>{suppliers.length}</h2>
@@ -869,12 +927,9 @@ function App() {
                 <h2>{filteredSuppliers.length}</h2>
                 <p>Matching suppliers</p>
               </div>
-
             </section>
 
-            {/* SUPPLIER TABLE */}
             <section className="medicine-list-card supplier-list-card">
-
               <div className="medicine-list-heading">
                 <div>
                   <h2>All Suppliers</h2>
@@ -954,7 +1009,6 @@ function App() {
                   </tbody>
                 </table>
               </div>
-
             </section>
           </>
         )}
@@ -963,7 +1017,6 @@ function App() {
         {showMedicineForm && (
           <div className="modal-overlay">
             <div className="medicine-form-modal">
-
               <div className="form-header">
                 <div>
                   <h2>
@@ -989,11 +1042,10 @@ function App() {
               </div>
 
               <form
-                key={editingMedicine ? editingMedicine.name : 'new-medicine'}
+                key={editingMedicine ? editingMedicine.medicineId : 'new-medicine'}
                 onSubmit={handleMedicineSubmit}
               >
                 <div className="form-grid">
-
                   <div className="form-group">
                     <label>Medicine Name *</label>
                     <input
@@ -1034,7 +1086,9 @@ function App() {
                       required
                       defaultValue={editingMedicine?.category || ''}
                     >
-                      <option value="" disabled>Select category</option>
+                      <option value="" disabled>
+                        Select category
+                      </option>
                       {categories.map((category) => (
                         <option key={category} value={category}>
                           {category}
@@ -1061,7 +1115,9 @@ function App() {
                       required
                       defaultValue={editingMedicine?.dosageForm || ''}
                     >
-                      <option value="" disabled>Select dosage form</option>
+                      <option value="" disabled>
+                        Select dosage form
+                      </option>
                       {dosageForms.map((form) => (
                         <option key={form} value={form}>
                           {form}
@@ -1079,7 +1135,6 @@ function App() {
                       rows="4"
                     />
                   </div>
-
                 </div>
 
                 <div className="form-actions">
@@ -1099,7 +1154,6 @@ function App() {
                   </button>
                 </div>
               </form>
-
             </div>
           </div>
         )}
@@ -1114,7 +1168,6 @@ function App() {
               className="medicine-details-modal"
               onClick={(event) => event.stopPropagation()}
             >
-
               <div className="form-header">
                 <div>
                   <h2>Medicine Details</h2>
@@ -1139,7 +1192,6 @@ function App() {
                 </p>
 
                 <div className="details-grid">
-
                   <div className="detail-item">
                     <span>Generic Name</span>
                     <strong>{selectedMedicine.genericName}</strong>
@@ -1167,7 +1219,6 @@ function App() {
                         'No description provided.'}
                     </strong>
                   </div>
-
                 </div>
               </div>
 
@@ -1179,7 +1230,6 @@ function App() {
                   Close
                 </button>
               </div>
-
             </div>
           </div>
         )}
@@ -1188,7 +1238,6 @@ function App() {
         {showSupplierForm && (
           <div className="modal-overlay">
             <div className="medicine-form-modal supplier-form-modal">
-
               <div className="form-header">
                 <div>
                   <h2>
@@ -1217,9 +1266,7 @@ function App() {
                 key={editingSupplier ? editingSupplier.name : 'new-supplier'}
                 onSubmit={handleSupplierSubmit}
               >
-
                 <div className="form-grid">
-
                   <div className="form-group full-width">
                     <label>Supplier Name *</label>
                     <input
@@ -1260,7 +1307,7 @@ function App() {
                       name="phone"
                       defaultValue={editingSupplier?.phone || ''}
                       placeholder="Enter phone number"
-                      pattern="[0-9+\-\s]{7,15}"
+                      pattern="[0-9+\\-\\s]{7,15}"
                       title="Enter a valid phone number"
                       required
                     />
@@ -1276,11 +1323,9 @@ function App() {
                       required
                     />
                   </div>
-
                 </div>
 
                 <div className="form-actions">
-
                   <button
                     type="button"
                     className="cancel-button"
@@ -1295,9 +1340,7 @@ function App() {
                   <button type="submit" className="save-button">
                     {editingSupplier ? 'Update Supplier' : 'Save Supplier'}
                   </button>
-
                 </div>
-
               </form>
             </div>
           </div>
@@ -1313,7 +1356,6 @@ function App() {
               className="medicine-details-modal supplier-details-modal"
               onClick={(event) => event.stopPropagation()}
             >
-
               <div className="form-header">
                 <div>
                   <h2>Supplier Details</h2>
@@ -1330,14 +1372,12 @@ function App() {
               </div>
 
               <div className="medicine-details-content">
-
                 <div className="supplier-details-icon">♧</div>
 
                 <h3>{selectedSupplier.name}</h3>
                 <p className="details-category">Registered Supplier</p>
 
                 <div className="details-grid">
-
                   <div className="detail-item full-width">
                     <span>Contact Person</span>
                     <strong>{selectedSupplier.contactPerson}</strong>
@@ -1357,7 +1397,6 @@ function App() {
                     <span>Address</span>
                     <strong>{selectedSupplier.address}</strong>
                   </div>
-
                 </div>
               </div>
 
@@ -1379,11 +1418,9 @@ function App() {
                   Edit Supplier
                 </button>
               </div>
-
             </div>
           </div>
         )}
-
       </main>
     </div>
   );
