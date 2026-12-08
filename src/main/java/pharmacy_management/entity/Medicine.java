@@ -1,4 +1,3 @@
-
 package pharmacy_management.entity;
 
 import org.springframework.data.annotation.Id;
