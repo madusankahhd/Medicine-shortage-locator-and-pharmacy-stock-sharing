@@ -6,7 +6,8 @@ import com.pharmacy.stocktransfer.service.PharmacyStockService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 
 @RestController
@@ -54,5 +55,22 @@ public class PharmacyStockController {
         service.deleteStock(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/check-availability")
+    public ResponseEntity<Boolean> checkStockAvailability(
+            @RequestParam Integer pharmacyId,
+            @RequestParam Integer medicineId,
+            @RequestParam Integer requestedQuantity) {
+
+        boolean available = service.checkStockAvailability(
+                pharmacyId,
+                medicineId,
+                requestedQuantity
+        );
+
+        return ResponseEntity.ok(available);
+    }
+
 }
+
 
