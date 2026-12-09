@@ -49,35 +49,66 @@ public class PharmacyStockService {
     }
 
     // Delete stock
- 
-
     public void deleteStock(Integer id) {
-    repository.deleteById(id);
-   }
-
-    
-public boolean checkStockAvailability(
-        Integer pharmacyId,
-        Integer medicineId,
-        Integer requestedQuantity) {
-
-    if (requestedQuantity == null || requestedQuantity <= 0) {
-        return false;
+        repository.deleteById(id);
     }
 
-    return repository
-            .findByPharmacyIdAndMedicineId(pharmacyId, medicineId)
-            .map(stock -> {
-                if (!Boolean.TRUE.equals(stock.getAvailableForSharing())) {
-                    return false;
-                }
+    public boolean checkStockAvailability(
+            Integer pharmacyId,
+            Integer medicineId,
+            Integer requestedQuantity) {
 
-                int availableQuantity =
-                        stock.getTotalQuantity() - stock.getReservedQuantity();
+        if (requestedQuantity == null || requestedQuantity <= 0) {
+            return false;
+        }
 
-                return availableQuantity >= requestedQuantity;
-            })
-            .orElse(false);
+        return repository
+                .findByPharmacyIdAndMedicineId(pharmacyId, medicineId)
+                .map(stock -> {
+                    if (!Boolean.TRUE.equals(stock.getAvailableForSharing())) {
+                        return false;
+                    }
+
+                    int availableQuantity =
+                            stock.getTotalQuantity() - stock.getReservedQuantity();
+
+                    return availableQuantity >= requestedQuantity;
+                })
+                .orElse(false);
+    }
+
+    public PharmacyStock reserveStock(
+            Integer pharmacyId,
+            Integer medicineId,
+            Integer requestedQuantity) {
+
+        if (requestedQuantity == null || requestedQuantity <= 0) {
+            throw new RuntimeException("Invalid requested quantity");
+        }
+
+        PharmacyStock stock = repository
+                .findByPharmacyIdAndMedicineId(pharmacyId, medicineId)
+                .orElseThrow(() -> new RuntimeException("Stock not found"));
+
+        if (!Boolean.TRUE.equals(stock.getAvailableForSharing())) {
+            throw new RuntimeException("Stock is not available for sharing");
+        }
+
+        int availableQuantity =
+                stock.getTotalQuantity() - stock.getReservedQuantity();
+
+        if (availableQuantity < requestedQuantity) {
+            throw new RuntimeException("Insufficient stock available");
+        }
+
+        stock.setReservedQuantity(
+                stock.getReservedQuantity() + requestedQuantity
+        );
+
+        return repository.save(stock);
+    }
+
 }
+
 
 }
