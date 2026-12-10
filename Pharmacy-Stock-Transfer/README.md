@@ -74,3 +74,39 @@ The Pharmacy Stock Sharing and Transfer Management microservice was further deve
 The Pharmacy Stock Sharing and Transfer Management microservice is progressing. Core stock management, transfer request processing, stock reservation, transfer completion and status history functionalities have been implemented and tested.
 
 Further development and integration testing will continue.
+
+## Development Updates – 10 December 2026
+
+### Completed Functionalities
+
+- FEFO batch selection.
+- Stock reservation during transfer approval.
+- Stock release during transfer cancellation.
+- Transfer completion and stock updates.
+- Supplier OUT and receiver IN transaction recording.
+- Transfer status history tracking.
+- Insufficient-stock protection.
+- Duplicate transfer prevention.
+- Transfer request rejection.
+- Quantity validation using Jakarta Validation.
+
+### Postman Testing Results
+
+- FEFO batch selection – Passed.
+- Stock reservation and release – Passed.
+- Transfer approval, rejection and cancellation – Passed.
+- Transfer completion – Passed.
+- Transaction recording – Passed.
+- Transfer status history – Passed.
+- Insufficient-stock protection – Passed.
+- Zero-quantity validation (HTTP 400) – Passed.
+
+### Technologies Used
+
+- Java 21
+- Spring Boot
+- MySQL / MariaDB
+- XAMPP
+- IntelliJ IDEA
+- Postman
+
