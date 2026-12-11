@@ -114,7 +114,7 @@ Further development and integration testing will continue.
 
 ## Project Overview
 
-MediCare is the frontend application for the Pharmacy Stock Sharing and Transfer Management microservice. It provides a user interface for managing pharmacy medicine stock, monitoring stock availability, and handling stock transfers between pharmacies.
+MediCare is the frontend application for the Pharmacy Stock Sharing and Transfer Management microservice.11-December-2026 It provides a user interface for managing pharmacy medicine stock, monitoring stock availability, and handling stock transfers between pharmacies.
 
 ## Technologies Used
 
