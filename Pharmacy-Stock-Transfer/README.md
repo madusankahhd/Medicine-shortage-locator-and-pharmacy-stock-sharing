@@ -110,3 +110,95 @@ Further development and integration testing will continue.
 - IntelliJ IDEA
 - Postman
 
+- # MediCare – Pharmacy Stock Transfer Frontend
+
+## Project Overview
+
+MediCare is the frontend application for the Pharmacy Stock Sharing and Transfer Management microservice. It provides a user interface for managing pharmacy medicine stock, monitoring stock availability, and handling stock transfers between pharmacies.
+
+## Technologies Used
+
+- React.js
+- Vite
+- JavaScript
+- HTML5
+- CSS3
+- Axios
+- React Router DOM
+
+## Frontend Features
+
+### 1. Dashboard
+- Displays total stock batches.
+- Shows available medicine quantities.
+- Displays pending transfer requests.
+- Displays completed stock transfers.
+
+### 2. Pharmacy Stock Management
+- View pharmacy stock records.
+- Search and manage stock information.
+- Add, edit and delete stock records.
+- View batch numbers, quantities and expiry dates.
+
+### 3. Backend API Integration
+- Uses Axios to communicate with the Spring Boot backend.
+- Connects to the Pharmacy Stock Transfer REST API.
+
+## Project Structure
+
+```text
+frontend/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   └── PharmacyStock.jsx
+│   ├── services/
+│   │   └── api.js
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+├── package-lock.json
+├── vite.config.js
+└── README.md
+```
+
+## Backend Connection
+
+The frontend communicates with the Spring Boot backend through:
+
+`http://localhost:8081/api`
+
+The Axios configuration is maintained in `src/services/api.js`.
+
+## How to Run the Frontend
+
+1. Install Node.js.
+2. Open the frontend folder in a terminal.
+3. Install the dependencies:
+
+```bash
+npm install
+```
+
+4. Start the development server:
+
+```bash
+npm run dev
+```
+
+5. Open the local URL displayed in the terminal, usually:
+
+`http://localhost:5173`
+
+## Development Status
+
+The React frontend has been created and connected to the Spring Boot backend. Dashboard statistics and pharmacy stock records are retrieved from the backend API.
+
+**Project:** Medicine Shortage Locator and Pharmacy Stock Sharing  
+**Module:** PUSL2109 – Advanced Software Engineering
+
