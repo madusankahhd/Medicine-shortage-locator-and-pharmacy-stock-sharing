@@ -42,11 +42,16 @@ public class TransferRequest {
     @Column(name = "rejection_reason", length = 255)
     private String rejectionReason;
 
+    // Stores the exact stock batch reserved for this request
+    @Column(name = "reserved_stock_id")
+    private Integer reservedStockId;
+
     @PrePersist
     protected void onCreate() {
         if (requestDate == null) {
             requestDate = LocalDateTime.now();
         }
+
         if (status == null) {
             status = "PENDING";
         }
@@ -117,5 +122,12 @@ public class TransferRequest {
     public void setRejectionReason(String rejectionReason) {
         this.rejectionReason = rejectionReason;
     }
-}
 
+    public Integer getReservedStockId() {
+        return reservedStockId;
+    }
+
+    public void setReservedStockId(Integer reservedStockId) {
+        this.reservedStockId = reservedStockId;
+    }
+}
