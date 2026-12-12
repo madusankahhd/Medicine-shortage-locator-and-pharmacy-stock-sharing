@@ -2,9 +2,9 @@
 package com.pharmacy.stocktransfer.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "pharmacy_stock")
@@ -25,10 +25,8 @@ public class PharmacyStock {
     private String batchNumber;
 
     @Column(name = "total_quantity", nullable = false)
-
     @NotNull(message = "Total quantity is required")
     @Min(value = 0, message = "Total quantity cannot be negative")
-
     private Integer totalQuantity;
 
     @Column(name = "reserved_quantity")
@@ -36,16 +34,15 @@ public class PharmacyStock {
     @Min(value = 0, message = "Reserved quantity cannot be negative")
     private Integer reservedQuantity = 0;
 
-
-
-
-
-
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
 
     @Column(name = "available_for_sharing")
     private Boolean availableForSharing = true;
+
+    // Soft-delete field
+    @Column(name = "active", nullable = false)
+    private Boolean active = true;
 
     public PharmacyStock() {
     }
@@ -113,5 +110,12 @@ public class PharmacyStock {
     public void setAvailableForSharing(Boolean availableForSharing) {
         this.availableForSharing = availableForSharing;
     }
-}
 
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+}
