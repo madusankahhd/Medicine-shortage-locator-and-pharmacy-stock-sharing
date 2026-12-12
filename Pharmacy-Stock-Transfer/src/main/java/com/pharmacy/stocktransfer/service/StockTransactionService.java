@@ -1,0 +1,94 @@
+
+package com.pharmacy.stocktransfer.service;
+
+import com.pharmacy.stocktransfer.entity.StockTransaction;
+import com.pharmacy.stocktransfer.repository.StockTransactionRepository;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class StockTransactionService {
+
+    private final StockTransactionRepository repository;
+
+    public StockTransactionService(
+            StockTransactionRepository repository) {
+        this.repository = repository;
+    }
+
+    // Record a stock movement
+    @Transactional
+    public StockTransaction recordTransaction(
+            Integer pharmacyId,
+            Integer medicineId,
+            Integer transferId,
+            Integer stockId,
+            String transactionType,
+            Integer quantity) {
+
+        if (pharmacyId == null || medicineId == null || stockId == null) {
+            throw new IllegalArgumentException(
+                    "Pharmacy, medicine and stock IDs are required");
+        }
+
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Transaction quantity must be greater than zero");
+        }
+
+        if (transactionType == null ||
+                !List.of("IN", "OUT").contains(transactionType)) {
+            throw new IllegalArgumentException(
+                    "Transaction type must be IN or OUT");
+        }
+
+        StockTransaction transaction = new StockTransaction();
+
+        transaction.setPharmacyId(pharmacyId);
+        transaction.setMedicineId(medicineId);
+        transaction.setTransferId(transferId);
+        transaction.setStockId(stockId);
+        transaction.setTransactionType(transactionType);
+        transaction.setQuantity(quantity);
+
+        return repository.save(transaction);
+    }
+
+    // Get all stock transactions
+    public List<StockTransaction> getAllTransactions() {
+        return repository.findAll();
+    }
+
+    // Get transactions by pharmacy
+    public List<StockTransaction> getTransactionsByPharmacy(
+            Integer pharmacyId) {
+        return repository.findByPharmacyId(pharmacyId);
+    }
+
+    // Get transactions by medicine
+    public List<StockTransaction> getTransactionsByMedicine(
+            Integer medicineId) {
+        return repository.findByMedicineId(medicineId);
+    }
+
+    // Get transactions by stock
+    public List<StockTransaction> getTransactionsByStock(
+            Integer stockId) {
+        return repository.findByStockId(stockId);
+    }
+
+    // Get transactions by transfer
+    public List<StockTransaction> getTransactionsByTransfer(
+            Integer transferId) {
+        return repository.findByTransferId(transferId);
+    }
+
+    // Get transactions by type
+    public List<StockTransaction> getTransactionsByType(
+            String transactionType) {
+        return repository.findByTransactionType(transactionType);
+    }
+}
