@@ -2,14 +2,15 @@
 package com.pharmacy.stocktransfer.service;
 
 import com.pharmacy.stocktransfer.entity.PharmacyStock;
+import com.pharmacy.stocktransfer.entity.StockTransaction;
 import com.pharmacy.stocktransfer.repository.PharmacyStockRepository;
+import com.pharmacy.stocktransfer.repository.StockTransactionRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -18,27 +19,27 @@ import java.util.Optional;
 public class PharmacyStockService {
 
     private final PharmacyStockRepository repository;
-    private final StockTransactionService transactionService;
+    private final StockTransactionRepository transactionRepository;
 
     public PharmacyStockService(
             PharmacyStockRepository repository,
-            StockTransactionService transactionService) {
+            StockTransactionRepository transactionRepository) {
 
         this.repository = repository;
-        this.transactionService = transactionService;
+        this.transactionRepository = transactionRepository;
     }
 
-    // Add new pharmacy stock
+    // 1. Add new pharmacy stock
     @Transactional
     public PharmacyStock addStock(PharmacyStock stock) {
 
+        stock.setActive(true);
+
         PharmacyStock savedStock = repository.save(stock);
 
-        transactionService.recordTransaction(
-                savedStock.getPharmacyId(),
-                savedStock.getMedicineId(),
+        recordTransaction(
+                savedStock,
                 null,
-                savedStock.getStockId(),
                 "IN",
                 savedStock.getTotalQuantity()
         );
@@ -46,55 +47,107 @@ public class PharmacyStockService {
         return savedStock;
     }
 
-    // Add stock received through a completed transfer
+    // 2. Add stock received through a transfer
     @Transactional
     public PharmacyStock addReceivedStock(
             PharmacyStock stock,
             Integer transferId) {
 
-        PharmacyStock savedStock = repository.save(stock);
+        Integer receivedQuantity = stock.getTotalQuantity();
 
-        transactionService.recordTransaction(
-                savedStock.getPharmacyId(),
-                savedStock.getMedicineId(),
+        if (receivedQuantity == null || receivedQuantity <= 0) {
+            throw new RuntimeException(
+                    "Received quantity must be greater than zero."
+            );
+        }
+
+        // Find an existing active batch with the same pharmacy,
+        // medicine and batch number.
+        List<PharmacyStock> existingBatches =
+                repository.findByPharmacyIdAndMedicineIdAndActiveTrueOrderByExpiryDateAsc(
+                        stock.getPharmacyId(),
+                        stock.getMedicineId()
+                );
+
+        Optional<PharmacyStock> matchingBatch =
+                existingBatches.stream()
+                        .filter(existing ->
+                                existing.getBatchNumber() != null
+                                        && existing.getBatchNumber().equals(
+                                        stock.getBatchNumber()
+                                )
+                        )
+                        .findFirst();
+
+        PharmacyStock savedStock;
+
+        if (matchingBatch.isPresent()) {
+
+            // Update the existing batch instead of inserting a duplicate.
+            PharmacyStock existingStock = matchingBatch.get();
+
+            existingStock.setTotalQuantity(
+                    existingStock.getTotalQuantity() + receivedQuantity
+            );
+
+            existingStock.setAvailableForSharing(true);
+
+            savedStock = repository.save(existingStock);
+
+        } else {
+
+            // No matching active batch exists, so create a new record.
+            stock.setReservedQuantity(0);
+            stock.setActive(true);
+            stock.setAvailableForSharing(true);
+
+            savedStock = repository.save(stock);
+        }
+
+        // Record only the quantity received in this transfer.
+        recordTransaction(
+                savedStock,
                 transferId,
-                savedStock.getStockId(),
                 "IN",
-                savedStock.getTotalQuantity()
+                receivedQuantity
         );
 
         return savedStock;
     }
 
-    // Get all pharmacy stock records
+    // 3. Get all active stock
     public List<PharmacyStock> getAllStock() {
-        return repository.findAll();
+
+        return repository.findByActiveTrue();
     }
 
-    // Get stock by ID
+    // 4. Get stock by ID
     public Optional<PharmacyStock> getStockById(Integer id) {
-        return repository.findById(id);
+
+        return repository.findById(id)
+                .filter(stock ->
+                        Boolean.TRUE.equals(stock.getActive())
+                );
     }
 
-    // Get stock by ID or throw an error
+    // 5. Get active stock or throw an exception
     public PharmacyStock getStockByIdOrThrow(Integer stockId) {
-        return repository.findById(stockId)
+
+        return getStockById(stockId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Stock batch not found"));
+                        new RuntimeException(
+                                "Active stock not found: " + stockId
+                        )
+                );
     }
 
-    // Update existing stock
+    // 6. Update stock
+    @Transactional
     public PharmacyStock updateStock(
             Integer id,
             PharmacyStock updatedStock) {
 
-        PharmacyStock existingStock = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Stock not found"));
+        PharmacyStock existingStock = getStockByIdOrThrow(id);
 
         existingStock.setPharmacyId(updatedStock.getPharmacyId());
         existingStock.setMedicineId(updatedStock.getMedicineId());
@@ -102,18 +155,35 @@ public class PharmacyStockService {
         existingStock.setTotalQuantity(updatedStock.getTotalQuantity());
         existingStock.setReservedQuantity(updatedStock.getReservedQuantity());
         existingStock.setExpiryDate(updatedStock.getExpiryDate());
+
         existingStock.setAvailableForSharing(
-                updatedStock.getAvailableForSharing());
+                updatedStock.getAvailableForSharing()
+        );
 
         return repository.save(existingStock);
     }
 
-    // Delete stock
+    // 7. Soft delete stock
+    @Transactional
     public void deleteStock(Integer id) {
-        repository.deleteById(id);
+
+        PharmacyStock stock = getStockByIdOrThrow(id);
+
+        if (stock.getReservedQuantity() != null
+                && stock.getReservedQuantity() > 0) {
+
+            throw new RuntimeException(
+                    "Cannot delete stock because some quantity is reserved."
+            );
+        }
+
+        stock.setActive(false);
+        stock.setAvailableForSharing(false);
+
+        repository.save(stock);
     }
 
-    // Check availability using the single-batch rule
+    // 8. Check stock availability
     public boolean checkStockAvailability(
             Integer pharmacyId,
             Integer medicineId,
@@ -123,15 +193,17 @@ public class PharmacyStockService {
             return false;
         }
 
-        return getEligibleBatches(pharmacyId, medicineId)
-                .stream()
+        List<PharmacyStock> eligibleBatches =
+                getEligibleBatches(pharmacyId, medicineId);
+
+        return eligibleBatches.stream()
                 .anyMatch(stock ->
-                        stock.getTotalQuantity()
-                                - stock.getReservedQuantity()
-                                >= requestedQuantity);
+                        stock.getTotalQuantity() - stock.getReservedQuantity()
+                                >= requestedQuantity
+                );
     }
 
-    // Reserve stock using FEFO
+    // 9. Reserve stock for a transfer request
     @Transactional
     public PharmacyStock reserveStock(
             Integer pharmacyId,
@@ -139,15 +211,15 @@ public class PharmacyStockService {
             Integer requestedQuantity) {
 
         if (requestedQuantity == null || requestedQuantity <= 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid requested quantity");
+            throw new RuntimeException(
+                    "Requested quantity must be greater than zero."
+            );
         }
 
-        List<PharmacyStock> batches =
+        List<PharmacyStock> eligibleBatches =
                 getEligibleBatches(pharmacyId, medicineId);
 
-        for (PharmacyStock stock : batches) {
+        for (PharmacyStock stock : eligibleBatches) {
 
             int availableQuantity =
                     stock.getTotalQuantity() - stock.getReservedQuantity();
@@ -155,15 +227,14 @@ public class PharmacyStockService {
             if (availableQuantity >= requestedQuantity) {
 
                 stock.setReservedQuantity(
-                        stock.getReservedQuantity() + requestedQuantity);
+                        stock.getReservedQuantity() + requestedQuantity
+                );
 
                 PharmacyStock savedStock = repository.save(stock);
 
-                transactionService.recordTransaction(
-                        savedStock.getPharmacyId(),
-                        savedStock.getMedicineId(),
+                recordTransaction(
+                        savedStock,
                         null,
-                        savedStock.getStockId(),
                         "OUT",
                         requestedQuantity
                 );
@@ -172,12 +243,12 @@ public class PharmacyStockService {
             }
         }
 
-        throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Insufficient stock: no single eligible batch has enough available quantity");
+        throw new RuntimeException(
+                "Insufficient stock in a single eligible batch."
+        );
     }
 
-    // Complete transfer from the exact reserved batch
+    // 10. Complete reserved stock transfer
     @Transactional
     public PharmacyStock completeReservedTransfer(
             Integer stockId,
@@ -186,84 +257,112 @@ public class PharmacyStockService {
         PharmacyStock stock = getStockByIdOrThrow(stockId);
 
         if (quantity == null || quantity <= 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid transfer quantity");
+            throw new RuntimeException(
+                    "Transfer quantity must be greater than zero."
+            );
         }
 
         if (stock.getReservedQuantity() < quantity
                 || stock.getTotalQuantity() < quantity) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Insufficient reserved or total stock");
+            throw new RuntimeException(
+                    "Invalid transfer quantity."
+            );
         }
 
         stock.setTotalQuantity(
-                stock.getTotalQuantity() - quantity);
+                stock.getTotalQuantity() - quantity
+        );
 
         stock.setReservedQuantity(
-                stock.getReservedQuantity() - quantity);
+                stock.getReservedQuantity() - quantity
+        );
 
         return repository.save(stock);
     }
 
-    // Release reserved stock from the exact batch
+    // 11. Release reserved stock
     @Transactional
-    public PharmacyStock releaseReservedStock(
+    public void releaseReservedStock(
             Integer stockId,
             Integer quantity) {
 
         PharmacyStock stock = getStockByIdOrThrow(stockId);
 
         if (quantity == null || quantity <= 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid release quantity");
+            throw new RuntimeException(
+                    "Release quantity must be greater than zero."
+            );
         }
 
         if (stock.getReservedQuantity() < quantity) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Insufficient reserved stock");
+            throw new RuntimeException(
+                    "Cannot release more stock than the reserved quantity."
+            );
         }
 
         stock.setReservedQuantity(
-                stock.getReservedQuantity() - quantity);
+                stock.getReservedQuantity() - quantity
+        );
 
         PharmacyStock savedStock = repository.save(stock);
 
-        transactionService.recordTransaction(
-                savedStock.getPharmacyId(),
-                savedStock.getMedicineId(),
+        recordTransaction(
+                savedStock,
                 null,
-                savedStock.getStockId(),
                 "IN",
                 quantity
         );
-
-        return savedStock;
     }
 
-    // Get eligible batches ordered by earliest expiry date
+    // 12. Get eligible stock batches using FEFO
     private List<PharmacyStock> getEligibleBatches(
             Integer pharmacyId,
             Integer medicineId) {
 
         return repository
-                .findByPharmacyIdAndMedicineIdOrderByExpiryDateAsc(
+                .findByPharmacyIdAndMedicineIdAndActiveTrueOrderByExpiryDateAsc(
                         pharmacyId,
-                        medicineId)
+                        medicineId
+                )
                 .stream()
                 .filter(stock ->
-                        Boolean.TRUE.equals(stock.getAvailableForSharing()))
+                        Boolean.TRUE.equals(stock.getAvailableForSharing())
+                )
                 .filter(stock ->
                         stock.getExpiryDate() == null
                                 || !stock.getExpiryDate()
-                                .isBefore(LocalDate.now()))
-                .sorted(Comparator.comparing(
-                        PharmacyStock::getExpiryDate,
-                        Comparator.nullsLast(Comparator.naturalOrder())))
+                                .isBefore(LocalDate.now())
+                )
+                .sorted(
+                        Comparator.comparing(
+                                PharmacyStock::getExpiryDate,
+                                Comparator.nullsLast(
+                                        Comparator.naturalOrder()
+                                )
+                        )
+                )
                 .toList();
+    }
+
+    // 13. Record stock transactions
+    private void recordTransaction(
+            PharmacyStock stock,
+            Integer transferId,
+            String transactionType,
+            Integer quantity) {
+
+        StockTransaction transaction = new StockTransaction();
+
+        transaction.setPharmacyId(stock.getPharmacyId());
+        transaction.setMedicineId(stock.getMedicineId());
+        transaction.setStockId(stock.getStockId());
+        transaction.setTransferId(transferId);
+        transaction.setTransactionType(transactionType);
+        transaction.setQuantity(quantity);
+
+        transaction.setTransactionDate(LocalDateTime.now());
+
+        transactionRepository.save(transaction);
     }
 }
