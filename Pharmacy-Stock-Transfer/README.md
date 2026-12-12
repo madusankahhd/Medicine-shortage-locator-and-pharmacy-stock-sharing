@@ -202,3 +202,49 @@ The React frontend has been created and connected to the Spring Boot backend. Da
 **Project:** Medicine Shortage Locator and Pharmacy Stock Sharing  
 **Module:** PUSL2109 – Advanced Software Engineering
 
+## Completed Work – 12 December 2026
+
+### 1. Backend Development
+Updated and uploaded the Pharmacy Stock Sharing and Transfer Management backend components.
+
+- Updated Pharmacy Stock entity and related entity classes.
+- Updated repository interfaces for pharmacy stock, stock transfers, transfer requests and transfer status history.
+- Added `StockTransactionRepository`.
+- Updated service classes to support pharmacy stock management, stock transfers, transfer requests and status history.
+- Added `StockTransactionService`.
+- Updated and uploaded the main Spring Boot application class: `PharmacyStockTransferApplication.java`.
+- Updated the backend database configuration using environment variables.
+
+### 2. Database Configuration
+- Uploaded the `schema.sql` database schema.
+- Added shared Spring Boot database configuration in `application.properties`.
+- Configured the MariaDB connection.
+- Configured the backend server to run on port `8081`.
+
+### 3. Frontend Development
+Updated and uploaded the React frontend components.
+
+**New frontend pages:**
+- `TransferRequests.jsx`
+- `StockTransfers.jsx`
+- `TransactionHistory.jsx`
+
+**Updated frontend pages:**
+- `Dashboard.jsx`
+- `PharmacyStock.jsx`
+
+**Other frontend updates:**
+- Updated `api.js` for backend API communication.
+- Updated `App.jsx` with application routing.
+- Updated `App.css` and `index.css` for frontend styling.
+- Updated `main.jsx`.
+- Updated frontend configuration files, including `package.json`, `package-lock.json`, `vite.config.js`, `index.html` and `eslint.config.js`.
+- Checked existing frontend assets and configuration.
+
+### 4. Project Configuration and GitHub
+- Uploaded Maven wrapper scripts (`mvnw` and `mvnw.cmd`).
+- Added the root `.gitignore` file.
+- Uploaded and updated the project files to the `feature/pharmacy-stock-transfer` branch.
+- Organised the backend, database and frontend project files within the `Pharmacy-Stock-Transfer` directory.
+
+**Development Status:** Backend and frontend implementation files have been uploaded to the feature branch. Further build verification, integration testing and final validation are pending.
