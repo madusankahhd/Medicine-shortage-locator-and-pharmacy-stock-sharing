@@ -2,10 +2,14 @@
 package com.pharmacy.stocktransfer.service;
 
 import com.pharmacy.stocktransfer.entity.TransferRequest;
+import com.pharmacy.stocktransfer.entity.PharmacyStock;
 import com.pharmacy.stocktransfer.repository.TransferRequestRepository;
+import com.pharmacy.stocktransfer.repository.StockTransferRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,18 +17,19 @@ import java.util.Optional;
 @Service
 public class TransferRequestService {
 
-
     private final TransferRequestRepository transferRequestRepository;
     private final PharmacyStockService pharmacyStockService;
+    private final StockTransferRepository stockTransferRepository;
 
     public TransferRequestService(
             TransferRequestRepository transferRequestRepository,
-            PharmacyStockService pharmacyStockService) {
+            PharmacyStockService pharmacyStockService,
+            StockTransferRepository stockTransferRepository) {
 
         this.transferRequestRepository = transferRequestRepository;
         this.pharmacyStockService = pharmacyStockService;
+        this.stockTransferRepository = stockTransferRepository;
     }
-
 
     // Create a new transfer request
     public TransferRequest createRequest(TransferRequest request) {
@@ -51,40 +56,48 @@ public class TransferRequestService {
         transferRequestRepository.deleteById(id);
     }
 
-    // Approve a transfer request
-
+    // Approve a request and reserve the exact FEFO batch
     @Transactional
     public TransferRequest approveRequest(Integer id) {
 
         TransferRequest request = transferRequestRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Transfer request not found"));
-
-        if ("APPROVED".equals(request.getStatus())) {
-            throw new RuntimeException("Request is already approved");
-        }
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Transfer request not found"));
 
         if (!"PENDING".equals(request.getStatus())) {
-            throw new RuntimeException("Only pending requests can be approved");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending requests can be approved");
         }
 
-        pharmacyStockService.reserveStock(
+        PharmacyStock reservedStock = pharmacyStockService.reserveStock(
                 request.getSupplyingPharmacyId(),
                 request.getMedicineId(),
                 request.getRequestedQuantity()
         );
 
+        request.setReservedStockId(reservedStock.getStockId());
         request.setStatus("APPROVED");
 
         return transferRequestRepository.save(request);
     }
 
-
     // Reject a transfer request
     public TransferRequest rejectRequest(Integer id, String reason) {
 
         TransferRequest request = transferRequestRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transfer request not found"));
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Transfer request not found"));
+
+        if (!"PENDING".equals(request.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending requests can be rejected");
+        }
 
         request.setStatus("REJECTED");
         request.setRejectionReason(reason);
@@ -92,7 +105,41 @@ public class TransferRequestService {
         return transferRequestRepository.save(request);
     }
 
-}
+    // Cancel an approved request and release its exact reserved batch
+    @Transactional
+    public TransferRequest cancelRequest(Integer id) {
 
+        TransferRequest request = transferRequestRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Transfer request not found"));
 
+        if (!"APPROVED".equals(request.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only approved requests can be cancelled");
+        }
+
+        if (stockTransferRepository.existsByRequestId(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Completed transfers cannot be cancelled");
+        }
+
+        if (request.getReservedStockId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No reserved stock batch found for this request");
+        }
+
+        pharmacyStockService.releaseReservedStock(
+                request.getReservedStockId(),
+                request.getRequestedQuantity()
+        );
+
+        request.setStatus("CANCELLED");
+
+        return transferRequestRepository.save(request);
+    }
 }
