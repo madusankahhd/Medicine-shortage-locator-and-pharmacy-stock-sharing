@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../services/api";
 
 function PharmacyStock() {
@@ -86,7 +87,7 @@ function PharmacyStock() {
             setForm(emptyForm);
             setEditingId(null);
             setShowForm(false);
-            fetchStocks();
+            await fetchStocks();
         } catch (err) {
             console.error("Saving stock error:", err);
             alert(
@@ -121,7 +122,7 @@ function PharmacyStock() {
         try {
             await api.delete(`/pharmacy-stock/${stockId}`);
             alert("Stock deleted successfully.");
-            fetchStocks();
+            await fetchStocks();
         } catch (err) {
             console.error("Deleting stock error:", err);
             alert("Unable to delete stock record.");
@@ -146,11 +147,19 @@ function PharmacyStock() {
                 <p className="subtitle">PHARMACY STOCK TRANSFER</p>
 
                 <nav>
-                    <a href="/">Dashboard</a>
-                    <a className="active" href="/stock">Pharmacy Stock</a>
-                    <a href="/requests">Transfer Requests</a>
-                    <a href="/transfers">Stock Transfers</a>
-                    <a href="/history">Transaction History</a>
+                    <Link to="/">Dashboard</Link>
+                    <Link className="active" to="/stock">
+                        Pharmacy Stock
+                    </Link>
+                    <Link to="/transfer-requests">
+                        Transfer Requests
+                    </Link>
+                    <Link to="/transfers">
+                        Stock Transfers
+                    </Link>
+                    <Link to="/history">
+                        Transaction History
+                    </Link>
                 </nav>
 
                 <div className="sidebar-footer">
@@ -177,11 +186,13 @@ function PharmacyStock() {
                             onChange={(e) => setSearch(e.target.value)}
                         />
 
-                        <button onClick={() => {
-                            setForm(emptyForm);
-                            setEditingId(null);
-                            setShowForm(!showForm);
-                        }}>
+                        <button
+                            onClick={() => {
+                                setForm(emptyForm);
+                                setEditingId(null);
+                                setShowForm(!showForm);
+                            }}
+                        >
                             {showForm ? "Close Form" : "+ Add New Stock"}
                         </button>
 
@@ -288,7 +299,9 @@ function PharmacyStock() {
 
                             <div className="actions">
                                 <button type="submit">
-                                    {editingId !== null ? "Update Stock" : "Save Stock"}
+                                    {editingId !== null
+                                        ? "Update Stock"
+                                        : "Save Stock"}
                                 </button>
 
                                 <button
@@ -357,15 +370,19 @@ function PharmacyStock() {
                                                     : "No"}
                                             </td>
                                             <td>
-                                                <button onClick={() => handleEdit(stock)}>
-                                                    Edit
-                                                </button>
+                                                <div className="action-buttons">
+                                                    <button
+                                                        onClick={() => handleEdit(stock)}
+                                                    >
+                                                        Edit
+                                                    </button>
 
-                                                <button
-                                                    onClick={() => handleDelete(stock.stockId)}
-                                                >
-                                                    Delete
-                                                </button>
+                                                    <button
+                                                        onClick={() => handleDelete(stock.stockId)}
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
