@@ -1,0 +1,204 @@
+# Pharmacy Stock Sharing and Transfer Management
+
+This folder contains the development work for the Pharmacy Stock Sharing and Transfer Management microservice.
+
+## Completed work – 7 December 2026
+
+- Spring Boot project setup using Java 21
+- PharmacyStock Entity
+- PharmacyStockRepository
+- PharmacyStockService
+- PharmacyStockController
+- Basic CRUD REST API implementation
+- Initial API testing using Postman
+
+**Development status:** Work in progress.
+
+Further development will include transfer requests, stock reservation, transfer approval, transaction history, validation and exception handling.
+
+
+## Completed Work – 8 December 2026
+
+- Created TransferRequest entity.
+- Implemented TransferRequestRepository.
+- Developed TransferRequestService.
+- Implemented TransferRequestController.
+- Added transfer request approval functionality.
+- Added transfer request rejection functionality.
+- Tested transfer request REST APIs using Postman.
+
+**Development status:** Work in progress.
+
+**Next development tasks:**
+- Stock reservation and availability validation.
+- Stock transfer processing.
+- Transfer status history.
+- Exception handling and improved validation.
+
+- ## Completed Work – 9 December 2026
+
+The Pharmacy Stock Sharing and Transfer Management microservice was further developed with additional functionality.
+
+### 1. Stock Transfer Management
+- Implemented the StockTransfer entity.
+- Created StockTransferRepository for database operations.
+- Developed StockTransferService to manage stock transfer completion.
+- Created StockTransferController to expose REST API endpoints.
+- Implemented transfer completion functionality for approved transfer requests.
+
+### 2. Transfer Status History
+- Implemented the TransferStatusHistory entity.
+- Created TransferStatusHistoryRepository.
+- Developed TransferStatusHistoryService to record transfer status changes.
+- Created TransferStatusHistoryController to retrieve transfer history.
+- Implemented status history recording when an approved transfer is completed.
+
+### 3. Transfer Request Management
+- Improved TransferRequestService to handle request approval and rejection.
+- Implemented stock reservation during transfer request approval.
+- Added validation to prevent processing requests that are not pending.
+
+### 4. Stock Management Improvements
+- Implemented stock reservation and quantity deduction.
+- Added stock availability validation.
+- Ensured that completed transfers update the available stock quantities.
+
+### 5. API Testing
+- Tested stock availability checking using Postman.
+- Tested transfer request approval.
+- Tested stock reservation.
+- Tested transfer completion.
+- Verified transfer status history records using the database.
+
+### Development Status
+The Pharmacy Stock Sharing and Transfer Management microservice is progressing. Core stock management, transfer request processing, stock reservation, transfer completion and status history functionalities have been implemented and tested.
+
+Further development and integration testing will continue.
+
+## Development Updates – 10 December 2026
+
+### Completed Functionalities
+
+- FEFO batch selection.
+- Stock reservation during transfer approval.
+- Stock release during transfer cancellation.
+- Transfer completion and stock updates.
+- Supplier OUT and receiver IN transaction recording.
+- Transfer status history tracking.
+- Insufficient-stock protection.
+- Duplicate transfer prevention.
+- Transfer request rejection.
+- Quantity validation using Jakarta Validation.
+
+### Postman Testing Results
+
+- FEFO batch selection – Passed.
+- Stock reservation and release – Passed.
+- Transfer approval, rejection and cancellation – Passed.
+- Transfer completion – Passed.
+- Transaction recording – Passed.
+- Transfer status history – Passed.
+- Insufficient-stock protection – Passed.
+- Zero-quantity validation (HTTP 400) – Passed.
+
+### Technologies Used
+
+- Java 21
+- Spring Boot
+- MySQL / MariaDB
+- XAMPP
+- IntelliJ IDEA
+- Postman
+
+- # MediCare – Pharmacy Stock Transfer Frontend 11-December-2026
+
+## Project Overview
+
+MediCare is the frontend application for the Pharmacy Stock Sharing and Transfer Management microservice. It provides a user interface for managing pharmacy medicine stock, monitoring stock availability, and handling stock transfers between pharmacies.
+
+## Technologies Used
+
+- React.js
+- Vite
+- JavaScript
+- HTML5
+- CSS3
+- Axios
+- React Router DOM
+
+## Frontend Features
+
+### 1. Dashboard
+- Displays total stock batches.
+- Shows available medicine quantities.
+- Displays pending transfer requests.
+- Displays completed stock transfers.
+
+### 2. Pharmacy Stock Management
+- View pharmacy stock records.
+- Search and manage stock information.
+- Add, edit and delete stock records.
+- View batch numbers, quantities and expiry dates.
+
+### 3. Backend API Integration
+- Uses Axios to communicate with the Spring Boot backend.
+- Connects to the Pharmacy Stock Transfer REST API.
+
+## Project Structure
+
+```text
+frontend/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   └── PharmacyStock.jsx
+│   ├── services/
+│   │   └── api.js
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+├── package-lock.json
+├── vite.config.js
+└── README.md
+```
+
+## Backend Connection
+
+The frontend communicates with the Spring Boot backend through:
+
+`http://localhost:8081/api`
+
+The Axios configuration is maintained in `src/services/api.js`.
+
+## How to Run the Frontend
+
+1. Install Node.js.
+2. Open the frontend folder in a terminal.
+3. Install the dependencies:
+
+```bash
+npm install
+```
+
+4. Start the development server:
+
+```bash
+npm run dev
+```
+
+5. Open the local URL displayed in the terminal, usually:
+
+`http://localhost:5173`
+
+## Development Status
+
+The React frontend has been created and connected to the Spring Boot backend. Dashboard statistics and pharmacy stock records are retrieved from the backend API.
+
+**Project:** Medicine Shortage Locator and Pharmacy Stock Sharing  
+**Module:** PUSL2109 – Advanced Software Engineering
+

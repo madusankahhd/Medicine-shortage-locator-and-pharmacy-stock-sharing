@@ -1,10 +1,25 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.css';
+
+import Login from './components/Login';
+import PharmacyDashboard from './components/PharmacyDashboard';
+import MedicineLocator from './components/MedicineLocator';
 
 const API_URL = 'http://localhost:8081/api/medicines';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('dashboard');
+
+  // Login and navigation states
+  const [loginData, setLoginData] = useState(null);
+  const [page, setPage] = useState('catalogue');
+
+  const handleLogout = () => {
+    localStorage.removeItem('loggedInUser');
+    localStorage.removeItem('authToken');
+    setLoginData(null);
+    setPage('catalogue');
+  };
 
   // Medicine states
   const [medicines, setMedicines] = useState([]);
@@ -16,7 +31,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  // Supplier states (frontend-only for now)
+  // Supplier states
   const [suppliers, setSuppliers] = useState([
     {
       name: 'Healthguard Distributors',
@@ -65,7 +80,7 @@ function App() {
     'Other',
   ];
 
-  // Convert backend medicine property names to frontend property names.
+  // Convert backend medicine properties to frontend properties
   const formatMedicine = (medicine) => ({
     medicineId: medicine.medicineId,
     name: medicine.medicineName,
@@ -112,7 +127,7 @@ function App() {
     setShowMedicineForm(true);
   };
 
-  // ADD (POST) AND EDIT (PUT) MEDICINE THROUGH BACKEND
+  // ADD AND EDIT MEDICINE
   const handleMedicineSubmit = async (event) => {
     event.preventDefault();
 
@@ -185,7 +200,7 @@ function App() {
     }
   };
 
-  // DELETE MEDICINE FROM THE BACKEND
+  // DELETE MEDICINE
   const handleDeleteMedicine = async (medicineToDelete) => {
     const confirmDelete = window.confirm(
       `Are you sure you want to delete ${medicineToDelete.name}?`
@@ -228,12 +243,13 @@ function App() {
     }
   };
 
+  // FILTER MEDICINES
   const filteredMedicines = medicines.filter((medicine) => {
     const search = searchTerm.toLowerCase();
 
     const matchesSearch =
-      medicine.name.toLowerCase().includes(search) ||
-      medicine.genericName.toLowerCase().includes(search) ||
+      (medicine.name || '').toLowerCase().includes(search) ||
+      (medicine.genericName || '').toLowerCase().includes(search) ||
       (medicine.brandName || '').toLowerCase().includes(search);
 
     const matchesCategory =
@@ -243,7 +259,7 @@ function App() {
     return matchesSearch && matchesCategory;
   });
 
-  // SUPPLIER FUNCTIONS (FRONTEND-ONLY)
+  // SUPPLIER FUNCTIONS
   const openAddSupplierForm = () => {
     setEditingSupplier(null);
     setShowSupplierForm(true);
@@ -301,6 +317,7 @@ function App() {
     }
   };
 
+  // FILTER SUPPLIERS
   const filteredSuppliers = suppliers.filter((supplier) => {
     const search = supplierSearch.toLowerCase();
 
@@ -335,9 +352,44 @@ function App() {
   const handlePrintReport = () => {
     window.print();
   };
+    // SHOW LOGIN PAGE
+  if (!loginData) {
+    return (
+      <Login
+        onLoginSuccess={(data) => {
+          setLoginData(data);
+          setPage('catalogue');
+        }}
+      />
+    );
+  }
 
+  // SHOW MEDICINE LOCATOR
+  if (page === 'locator') {
+    return (
+      <MedicineLocator
+        loginData={loginData}
+        onBack={() => setPage('pharmacies')}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // SHOW PHARMACY DASHBOARD
+  if (page === 'pharmacies') {
+    return (
+      <PharmacyDashboard
+        loginData={loginData}
+        onOpenLocator={() => setPage('locator')}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // SHOW MEDICINE CATALOGUE
   return (
     <div className="dashboard">
+
       {/* SIDEBAR */}
       <aside className="sidebar">
         <div className="sidebar-brand">
@@ -387,6 +439,24 @@ function App() {
             <span className="nav-icon">♧</span>
             Suppliers
           </a>
+
+          {/* PHARMACY DASHBOARD */}
+          <a
+            className={page === 'pharmacies' ? 'active' : ''}
+            onClick={() => setPage('pharmacies')}
+          >
+            <span className="nav-icon">🏥</span>
+            Pharmacy Dashboard
+          </a>
+
+          {/* MEDICINE LOCATOR */}
+          <a
+            className={page === 'locator' ? 'active' : ''}
+            onClick={() => setPage('locator')}
+          >
+            <span className="nav-icon">📍</span>
+            Medicine Locator
+          </a>
         </nav>
 
         <div className="sidebar-info">
@@ -404,7 +474,7 @@ function App() {
             </div>
           </div>
 
-          <a className="logout">
+          <a className="logout" onClick={handleLogout}>
             <span>⏻</span>
             Logout
           </a>
@@ -413,6 +483,7 @@ function App() {
 
       {/* MAIN CONTENT */}
       <main className="main-content">
+
         {/* DASHBOARD */}
         {currentPage === 'dashboard' && (
           <>
@@ -606,8 +677,7 @@ function App() {
             </section>
           </>
         )}
-
-        {/* ALL MEDICINES PAGE */}
+                {/* ALL MEDICINES PAGE */}
         {currentPage === 'medicines' && (
           <>
             <header className="header">
@@ -1307,7 +1377,7 @@ function App() {
                       name="phone"
                       defaultValue={editingSupplier?.phone || ''}
                       placeholder="Enter phone number"
-                      pattern="[0-9+\\-\\s]{7,15}"
+                      pattern="[0-9+\-\s]{7,15}"
                       title="Enter a valid phone number"
                       required
                     />

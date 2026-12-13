@@ -1,0 +1,94 @@
+/* Medicine Locator page - uses the same colours as PharmacyDashboard.css */
+
+.locator-page .topbar h1 {
+    color: var(--card-white);
+}
+
+.topbar-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.nav-btn {
+    background-color: transparent;
+    color: var(--card-white);
+    border: 1px solid #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nav-btn:hover {
+    border-color: var(--secondary-teal);
+}
+
+.locator-tabs {
+    display: flex;
+    gap: 8px;
+}
+
+.locator-tab {
+    background-color: var(--card-white);
+    color: var(--primary-dark-blue);
+    border: 1px solid var(--border-color);
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.locator-tab.active {
+    background-color: var(--primary-dark-blue);
+    color: var(--card-white);
+}
+
+.locator-quantity {
+    font-size: 1rem;
+}
+
+.locator-quantity strong {
+    font-size: 1.4rem;
+}
+
+.badge-in_stock {
+    background-color: #ccfbf1;
+    color: #0f766e;
+}
+
+.badge-low_stock {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-out_of_stock,
+.badge-rejected {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.locator-page .badge {
+    white-space: nowrap;
+}
+
+.locator-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+}
+
+.locator-table th {
+    background-color: var(--bg-light-grey);
+    color: var(--primary-dark-blue);
+    padding: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.locator-table td {
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    color: var(--text-muted);
+}
