@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 12, 2026 at 05:58 PM
+-- Generation Time: Dec 13, 2026 at 08:25 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -46,9 +46,10 @@ CREATE TABLE `pharmacy_stock` (
 INSERT INTO `pharmacy_stock` (`stock_id`, `pharmacy_id`, `medicine_id`, `batch_number`, `total_quantity`, `reserved_quantity`, `expiry_date`, `available_for_sharing`, `active`) VALUES
 (2, 1, 101, '	BATCH001', 28, 5, '2027-12-31', 1, 1),
 (3, 2, 101, '	BATCH001', 3, 0, '2027-12-31', 1, 1),
-(4, 1, 101, 'BATCH002', 13, 0, '2027-06-30', 1, 1),
-(5, 2, 101, 'BATCH002', 7, 0, '2027-06-30', 1, 1),
-(6, 1, 1, 'MED-BATCH-2026-001', 120, 0, '2027-12-31', 0, 0);
+(4, 1, 101, 'BATCH002', 11, 0, '2027-06-30', 1, 1),
+(5, 2, 101, 'BATCH002', 9, 0, '2027-06-30', 1, 1),
+(6, 1, 1, 'MED-BATCH-2026-001', 120, 0, '2027-12-31', 0, 0),
+(9, 1, 1, 'TEST001', 25, 0, '2027-12-31', 0, 0);
 
 -- --------------------------------------------------------
 
@@ -90,7 +91,11 @@ INSERT INTO `stock_transaction` (`transaction_id`, `pharmacy_id`, `medicine_id`,
 (16, 1, 101, NULL, 4, 'OUT', 2, '2026-12-12 20:19:32'),
 (17, 1, 101, NULL, 4, 'IN', 2, '2026-12-12 20:34:51'),
 (20, 1, 101, 11, 4, 'OUT', 2, '2026-12-12 21:49:04'),
-(21, 2, 101, 11, 5, 'IN', 2, '2026-12-12 21:49:04');
+(21, 2, 101, 11, 5, 'IN', 2, '2026-12-12 21:49:04'),
+(22, 1, 1, NULL, 9, 'IN', 20, '2026-12-13 11:32:00'),
+(23, 1, 101, NULL, 4, 'OUT', 2, '2026-12-13 11:51:47'),
+(24, 1, 101, 12, 4, 'OUT', 2, '2026-12-13 11:53:12'),
+(25, 2, 101, 12, 5, 'IN', 2, '2026-12-13 11:53:12');
 
 -- --------------------------------------------------------
 
@@ -119,7 +124,8 @@ INSERT INTO `stock_transfer` (`transfer_id`, `request_id`, `batch_number`, `tran
 (6, 8, '	BATCH001', 2, '2026-12-10 22:19:36', '2026-12-10 22:19:36', 'COMPLETED'),
 (7, 9, '	BATCH001', 3, '2026-12-10 23:00:24', '2026-12-10 23:00:24', 'COMPLETED'),
 (8, 12, 'BATCH002', 5, '2026-12-10 23:17:27', '2026-12-10 23:17:27', 'COMPLETED'),
-(11, 15, 'BATCH002', 2, '2026-12-12 21:49:03', '2026-12-12 21:49:03', 'COMPLETED');
+(11, 15, 'BATCH002', 2, '2026-12-12 21:49:03', '2026-12-12 21:49:03', 'COMPLETED'),
+(12, 17, 'BATCH002', 2, '2026-12-13 11:53:12', '2026-12-13 11:53:12', 'COMPLETED');
 
 -- --------------------------------------------------------
 
@@ -157,7 +163,8 @@ INSERT INTO `transfer_request` (`request_id`, `requesting_pharmacy_id`, `supplyi
 (12, 2, 1, 101, 5, '2026-12-10 23:15:14', 'COMPLETED', NULL, 4),
 (13, 2, 1, 101, 2, '2026-12-10 23:20:05', 'REJECTED', 'Supplier cannot fulfil this request', NULL),
 (15, 2, 1, 101, 2, '2026-12-12 19:52:06', 'COMPLETED', NULL, 4),
-(16, 2, 1, 101, 2, '2026-12-12 20:19:24', 'CANCELLED', NULL, 4);
+(16, 2, 1, 101, 2, '2026-12-12 20:19:24', 'CANCELLED', NULL, 4),
+(17, 2, 1, 101, 2, '2026-12-13 11:49:40', 'COMPLETED', NULL, 4);
 
 -- --------------------------------------------------------
 
@@ -184,7 +191,8 @@ INSERT INTO `transfer_status_history` (`history_id`, `transfer_id`, `previous_st
 (5, 6, 'APPROVED', 'COMPLETED', '2026-12-10 22:19:36', 1),
 (6, 7, 'APPROVED', 'COMPLETED', '2026-12-10 23:00:24', 1),
 (7, 8, 'APPROVED', 'COMPLETED', '2026-12-10 23:17:27', 1),
-(8, 11, 'APPROVED', 'COMPLETED', '2026-12-12 21:49:04', 1);
+(8, 11, 'APPROVED', 'COMPLETED', '2026-12-12 21:49:04', 1),
+(9, 12, 'APPROVED', 'COMPLETED', '2026-12-13 11:53:12', 1);
 
 --
 -- Indexes for dumped tables
@@ -257,7 +265,7 @@ ALTER TABLE `transfer_request`
 -- AUTO_INCREMENT for table `transfer_status_history`
 --
 ALTER TABLE `transfer_status_history`
-  MODIFY `history_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `history_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- Constraints for dumped tables
