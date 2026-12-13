@@ -286,4 +286,68 @@ Updated and uploaded the React frontend components.
 - Tested all major frontend pages.
 
 ### Technologies Used
-- Java 
+- Java
+
+- # Pharmacy Stock Transfer Management – Frontend
+
+## Project Overview
+
+This is the frontend application for the Pharmacy Stock Sharing and Transfer Management system.
+
+The application provides a user-friendly interface for managing pharmacy medicine stock, handling stock transfer requests and monitoring stock movements between pharmacies.
+
+## Technologies Used
+
+- React.js
+- Vite
+- JavaScript
+- Axios
+- React Router DOM
+- CSS
+
+## Main Features
+
+### 1. Dashboard
+- View total stock batches.
+- Monitor available medicine quantities.
+- View pending transfer requests.
+- Track completed transfers.
+
+### 2. Pharmacy Stock Management
+- View pharmacy stock records.
+- Add new medicine stock.
+- Update existing stock details.
+- Search stock by pharmacy, medicine or batch.
+- Monitor available and reserved quantities.
+
+### 3. Transfer Requests
+- Create new stock transfer requests.
+- View transfer request records.
+- Monitor request statuses.
+- Refresh request information.
+
+### 4. Stock Transfers
+- View completed stock transfers.
+- Monitor supplying and requesting pharmacies.
+- View transferred quantities and batch details.
+- Track transfer statuses.
+
+### 5. Transaction History
+- View incoming and outgoing stock transactions.
+- Search transaction records.
+- Filter transactions by type.
+- Monitor stock movements.
+
+## Backend Integration
+
+The frontend communicates with the Spring Boot REST API using Axios.
+
+Backend base URL:
+
+`http://localhost:8081/api`
+
+## How to Run the Frontend
+
+### Prerequisites
+- Node.js and npm
+- Backend Spring Boot application running
