@@ -1,16 +1,38 @@
-# React + Vite
+# Pharmacy Stock Sharing and Transfer Management – Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Overview
+This frontend is developed using React and Vite for the Pharmacy Stock Sharing and Transfer Management system.
 
-Currently, two official plugins are available:
+It provides a user interface for managing pharmacy stock, creating and managing transfer requests, viewing completed stock transfers, and monitoring stock transaction history.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technologies Used
+- React
+- JavaScript
+- Vite
+- Axios
+- React Router DOM
+- CSS
 
-## React Compiler
+## Main Features
+- Dashboard with stock and transfer summaries.
+- Pharmacy stock management.
+- Create and manage stock transfer requests.
+- Approve, reject, and cancel transfer requests.
+- View completed stock transfers.
+- View stock transaction history.
+- Search and refresh records.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Project Structure
+```text
+frontend/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   ├── PharmacyStock.jsx
+│   │   ├── TransferRequests.jsx
+│   │   ├── StockTransfers.jsx
+│   │   └── TransactionHistory.jsx
+│   ├── services/
+│
