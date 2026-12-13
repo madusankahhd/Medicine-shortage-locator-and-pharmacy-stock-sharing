@@ -248,3 +248,42 @@ Updated and uploaded the React frontend components.
 - Organised the backend, database and frontend project files within the `Pharmacy-Stock-Transfer` directory.
 
 **Development Status:** Backend and frontend implementation files have been uploaded to the feature branch. Further build verification, integration testing and final validation are pending.
+
+
+## Completed Work – 13 December 2026
+
+### Backend Development
+- Completed Pharmacy Stock CRUD operations.
+- Implemented stock availability checking.
+- Implemented stock reservation and release functionality.
+- Developed transfer request creation, approval, rejection and cancellation.
+- Implemented stock transfer completion.
+- Implemented automatic stock quantity updates between pharmacies.
+- Developed stock transaction recording and filtering.
+- Implemented transfer status history and audit tracking.
+- Configured database connection using environment variables.
+
+### Frontend Development
+- Developed the React frontend using Vite.
+- Created the Pharmacy Stock Management dashboard.
+- Implemented Pharmacy Stock management interface.
+- Developed Transfer Requests management interface.
+- Created Stock Transfers page.
+- Developed Transaction History page.
+- Integrated frontend with Spring Boot REST APIs using Axios.
+- Implemented search, filtering and refresh functionality.
+
+### Testing Results
+- Tested Pharmacy Stock CRUD APIs using Postman.
+- Tested stock availability and transaction filtering.
+- Tested transfer request creation and approval.
+- Successfully completed Transfer Request ID 17 (Transfer ID 12).
+- Verified stock deduction from the supplying pharmacy.
+- Verified stock addition to the receiving pharmacy.
+- Verified transfer status history.
+- Verified incoming and outgoing stock transactions.
+- Successfully built the React frontend for production.
+- Tested all major frontend pages.
+
+### Technologies Used
+- Java 
