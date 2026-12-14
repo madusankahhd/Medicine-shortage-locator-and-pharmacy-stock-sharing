@@ -1,44 +1,39 @@
 
 package com.pharmacy.stocktransfer.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "stock_transaction")
+@Document(collection = "stock_transaction")
 public class StockTransaction {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "transaction_id")
     private Integer transactionId;
 
-    @Column(name = "pharmacy_id", nullable = false)
+    @Field("pharmacy_id")
     private Integer pharmacyId;
 
-    @Column(name = "medicine_id", nullable = false)
+    @Field("medicine_id")
     private Integer medicineId;
 
-    @Column(name = "transfer_id")
+    @Field("transfer_id")
     private Integer transferId;
 
-    @Column(name = "stock_id", nullable = false)
+    @Field("stock_id")
     private Integer stockId;
 
-    @Column(name = "transaction_type", nullable = false, length = 10)
+    @Field("transaction_type")
     private String transactionType;
 
-    @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
-    @Column(name = "transaction_date")
+    @Field("transaction_date")
     private LocalDateTime transactionDate;
 
-    @PrePersist
-    public void setTransactionDate() {
-        if (transactionDate == null) {
-            transactionDate = LocalDateTime.now();
-        }
+    public StockTransaction() {
     }
 
     public Integer getTransactionId() {
