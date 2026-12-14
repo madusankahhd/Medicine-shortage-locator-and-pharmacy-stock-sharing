@@ -2,14 +2,15 @@
 package com.pharmacy.stocktransfer.repository;
 
 import com.pharmacy.stocktransfer.entity.StockTransaction;
-import org.springframework.data.jpa.repository.JpaRepository;
+
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
 public interface StockTransactionRepository
-        extends JpaRepository<StockTransaction, Integer> {
+        extends MongoRepository<StockTransaction, Integer> {
 
     List<StockTransaction> findByPharmacyId(Integer pharmacyId);
 
