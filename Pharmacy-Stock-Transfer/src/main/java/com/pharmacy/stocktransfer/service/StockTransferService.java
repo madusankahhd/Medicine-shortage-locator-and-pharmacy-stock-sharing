@@ -9,7 +9,6 @@ import com.pharmacy.stocktransfer.repository.StockTransferRepository;
 import com.pharmacy.stocktransfer.repository.TransferRequestRepository;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,23 +23,25 @@ public class StockTransferService {
     private final PharmacyStockService pharmacyStockService;
     private final TransferStatusHistoryService historyService;
     private final StockTransactionService transactionService;
+    private final MongoSequenceService sequenceService;
 
     public StockTransferService(
             StockTransferRepository stockTransferRepository,
             TransferRequestRepository transferRequestRepository,
             PharmacyStockService pharmacyStockService,
             TransferStatusHistoryService historyService,
-            StockTransactionService transactionService) {
+            StockTransactionService transactionService,
+            MongoSequenceService sequenceService) {
 
         this.stockTransferRepository = stockTransferRepository;
         this.transferRequestRepository = transferRequestRepository;
         this.pharmacyStockService = pharmacyStockService;
         this.historyService = historyService;
         this.transactionService = transactionService;
+        this.sequenceService = sequenceService;
     }
 
     // Complete a transfer between two pharmacies
-    @Transactional
     public StockTransfer completeTransfer(Integer requestId) {
 
         TransferRequest request = transferRequestRepository.findById(requestId)
@@ -67,12 +68,10 @@ public class StockTransferService {
                     "No reserved stock batch found");
         }
 
-        // Retrieve the exact reserved batch
         PharmacyStock supplyingStock =
                 pharmacyStockService.getStockByIdOrThrow(
                         request.getReservedStockId());
 
-        // Verify the batch belongs to the supplying pharmacy
         if (!supplyingStock.getPharmacyId()
                 .equals(request.getSupplyingPharmacyId())
                 || !supplyingStock.getMedicineId()
@@ -83,7 +82,7 @@ public class StockTransferService {
                     "Reserved stock batch does not match the request");
         }
 
-        // Deduct stock from supplying pharmacy
+        // Deduct reserved stock from supplying pharmacy
         PharmacyStock deductedStock =
                 pharmacyStockService.completeReservedTransfer(
                         request.getReservedStockId(),
@@ -91,6 +90,9 @@ public class StockTransferService {
 
         // Create transfer record
         StockTransfer transfer = new StockTransfer();
+
+        transfer.setTransferId(
+                sequenceService.generateSequence("stock_transfer"));
 
         transfer.setRequestId(requestId);
         transfer.setBatchNumber(deductedStock.getBatchNumber());
@@ -102,7 +104,7 @@ public class StockTransferService {
         StockTransfer savedTransfer =
                 stockTransferRepository.save(transfer);
 
-        // Record OUT transaction for supplying pharmacy
+        // Record ONE OUT transaction for supplying pharmacy
         transactionService.recordTransaction(
                 request.getSupplyingPharmacyId(),
                 request.getMedicineId(),
@@ -112,7 +114,7 @@ public class StockTransferService {
                 request.getRequestedQuantity()
         );
 
-        // Create a separate batch record for receiving pharmacy
+        // Create receiving pharmacy stock
         PharmacyStock receivedStock = new PharmacyStock();
 
         receivedStock.setPharmacyId(request.getRequestingPharmacyId());
@@ -123,22 +125,19 @@ public class StockTransferService {
         receivedStock.setExpiryDate(deductedStock.getExpiryDate());
         receivedStock.setAvailableForSharing(true);
 
-        // Save receiving stock and record IN transaction
-        // linked to the completed transfer
+        // Save receiving stock and record ONE IN transaction
         pharmacyStockService.addReceivedStock(
                 receivedStock,
-                savedTransfer.getTransferId()
-        );
+                savedTransfer.getTransferId());
 
         // Record transfer status history
         historyService.recordStatusChange(
                 savedTransfer.getTransferId(),
                 "APPROVED",
                 "COMPLETED",
-                1
-        );
+                1);
 
-        // Update transfer request status
+        // Update request status
         request.setStatus("COMPLETED");
         transferRequestRepository.save(request);
 
@@ -152,6 +151,7 @@ public class StockTransferService {
 
     // Get transfer by ID
     public StockTransfer getTransferById(Integer transferId) {
+
         return stockTransferRepository.findById(transferId)
                 .orElseThrow(() ->
                         new ResponseStatusException(
