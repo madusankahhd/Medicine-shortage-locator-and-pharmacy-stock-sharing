@@ -1,76 +1,60 @@
 
 package com.pharmacy.stocktransfer.controller;
 
-import com.pharmacy.stocktransfer.entity.StockTransaction;
-import com.pharmacy.stocktransfer.service.StockTransactionService;
-
+import com.pharmacy.stocktransfer.entity.StockTransfer;
+import com.pharmacy.stocktransfer.service.StockTransferService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/stock-transactions")
-@CrossOrigin
-public class StockTransactionController {
+@RequestMapping("/api/stock-transfers")
+@CrossOrigin(
+        origins = "http://localhost:5173",
+        methods = {
+                RequestMethod.GET,
+                RequestMethod.POST,
+                RequestMethod.OPTIONS
+        },
+        allowedHeaders = "*"
+)
+public class StockTransferController {
 
-    private final StockTransactionService transactionService;
+    private final StockTransferService stockTransferService;
 
-    public StockTransactionController(
-            StockTransactionService transactionService) {
-        this.transactionService = transactionService;
+    public StockTransferController(
+            StockTransferService stockTransferService) {
+        this.stockTransferService = stockTransferService;
     }
 
-    // Get all stock transactions
+    // Complete an approved transfer
+    @PostMapping("/complete/{requestId}")
+    public ResponseEntity<StockTransfer> completeTransfer(
+            @PathVariable Integer requestId) {
+
+        StockTransfer transfer =
+                stockTransferService.completeTransfer(requestId);
+
+        return ResponseEntity.ok(transfer);
+    }
+
+    // Get all stock transfer records
     @GetMapping
-    public ResponseEntity<List<StockTransaction>> getAllTransactions() {
+    public ResponseEntity<List<StockTransfer>> getAllTransfers() {
+
         return ResponseEntity.ok(
-                transactionService.getAllTransactions());
+                stockTransferService.getAllTransfers()
+        );
     }
 
-    // Get transactions by pharmacy
-    @GetMapping("/pharmacy/{pharmacyId}")
-    public ResponseEntity<List<StockTransaction>>
-    getTransactionsByPharmacy(@PathVariable Integer pharmacyId) {
+    // Get a stock transfer by ID
+    @GetMapping("/{transferId}")
+    public ResponseEntity<StockTransfer> getTransferById(
+            @PathVariable Integer transferId) {
 
         return ResponseEntity.ok(
-                transactionService.getTransactionsByPharmacy(pharmacyId));
-    }
-
-    // Get transactions by medicine
-    @GetMapping("/medicine/{medicineId}")
-    public ResponseEntity<List<StockTransaction>>
-    getTransactionsByMedicine(@PathVariable Integer medicineId) {
-
-        return ResponseEntity.ok(
-                transactionService.getTransactionsByMedicine(medicineId));
-    }
-
-    // Get transactions by stock
-    @GetMapping("/stock/{stockId}")
-    public ResponseEntity<List<StockTransaction>>
-    getTransactionsByStock(@PathVariable Integer stockId) {
-
-        return ResponseEntity.ok(
-                transactionService.getTransactionsByStock(stockId));
-    }
-
-    // Get transactions by transfer
-    @GetMapping("/transfer/{transferId}")
-    public ResponseEntity<List<StockTransaction>>
-    getTransactionsByTransfer(@PathVariable Integer transferId) {
-
-        return ResponseEntity.ok(
-                transactionService.getTransactionsByTransfer(transferId));
-    }
-
-    // Get transactions by type
-    @GetMapping("/type/{transactionType}")
-    public ResponseEntity<List<StockTransaction>>
-    getTransactionsByType(@PathVariable String transactionType) {
-
-        return ResponseEntity.ok(
-                transactionService.getTransactionsByType(
-                        transactionType.toUpperCase()));
+                stockTransferService.getTransferById(transferId)
+        );
     }
 }
