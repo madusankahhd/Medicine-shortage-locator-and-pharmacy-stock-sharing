@@ -1,0 +1,110 @@
+# Open with the "REST Client" VS Code extension and click "Send Request" above each call.
+# Run the requests in order on a fresh start. Seeded data: pharmacies 1-3 (verified), medicines 1-8.
+@gw = http://localhost:8080
+
+### 1. Login (seeded admin)
+POST {{gw}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@pharmacy.lk", "password": "Admin@123" }
+
+### 2. Register a normal user (becomes userId 2)
+POST {{gw}}/api/auth/register
+Content-Type: application/json
+
+{ "fullName": "Nimal Perera", "email": "nimal@example.com", "password": "secret123" }
+
+### 3. Register a new pharmacy (starts as PENDING)
+POST {{gw}}/api/pharmacies
+Content-Type: application/json
+
+{ "name": "Green Leaf Pharmacy", "licenseNumber": "LIC-100", "phone": "0771234567", "email": "green@pharmacy.lk",
+  "street": "Beach Road", "city": "Negombo", "district": "Gampaha", "postalCode": "11500", "latitude": 7.2100, "longitude": 79.8400 }
+
+### 4. Verify a pharmacy (admin)
+PUT {{gw}}/api/pharmacies/4/verify?status=VERIFIED
+
+### 5. List pharmacies
+GET {{gw}}/api/pharmacies?city=Negombo
+
+### 6. Search the medicine catalogue
+GET {{gw}}/api/medicines/search?name=paracetamol
+
+### 7. Add a medicine
+POST {{gw}}/api/medicines
+Content-Type: application/json
+
+{ "name": "Augmentin", "brand": "Augmentin", "genericName": "Amoxicillin/Clavulanate", "dosageForm": "Tablet",
+  "strength": "625mg", "categoryName": "Antibiotic", "manufacturerName": "GSK", "manufacturerCountry": "UK" }
+
+### 8. Locator: search BEFORE any stock exists (userId=2 registers interest, so user 2 is notified on restock)
+GET {{gw}}/api/locator/search?name=panadol&userId=2
+
+### 9. Add Panadol stock to pharmacy 1 (restock -> user 2 gets a notification)
+POST {{gw}}/api/stock
+Content-Type: application/json
+
+{ "pharmacyId": 1, "medicineId": 1, "quantity": 50, "lowStockThreshold": 10, "expiryDate": "2027-12-31" }
+
+### 10. Add Panadol stock to pharmacy 2 (low stock)
+POST {{gw}}/api/stock
+Content-Type: application/json
+
+{ "pharmacyId": 2, "medicineId": 1, "quantity": 5, "lowStockThreshold": 10, "expiryDate": "2027-06-30" }
+
+### 11. Stock of one pharmacy / low stock / by medicine
+GET {{gw}}/api/stock/pharmacy/1
+###
+GET {{gw}}/api/stock/low-stock
+###
+GET {{gw}}/api/stock/medicine/1
+
+### 12. Update quantity
+PUT {{gw}}/api/stock/2
+Content-Type: application/json
+
+{ "quantity": 3 }
+
+### 13. Locator: find the medicine, nearby search (Negombo), shortages
+GET {{gw}}/api/locator/medicine/1
+###
+GET {{gw}}/api/locator/nearby?lat=7.2083&lng=79.8358&radiusKm=30&medicineId=1
+###
+GET {{gw}}/api/locator/shortages
+
+### 14. Stock sharing: pharmacy 2 asks pharmacy 1 for 20 units of Panadol
+POST {{gw}}/api/sharing/request
+Content-Type: application/json
+
+{ "requesterPharmacyId": 2, "supplierPharmacyId": 1, "medicineId": 1, "quantity": 20, "type": "MEDICINE_REQUEST", "note": "Urgent, running out" }
+
+### 15. Pharmacy 1 accepts (or use /reject)
+PUT {{gw}}/api/sharing/request/1/accept
+Content-Type: application/json
+
+{ "note": "Can send today" }
+
+### 16. Complete the transfer (moves the stock)
+PUT {{gw}}/api/sharing/transfers/1/complete
+
+### 17. Check requests, transfers, history
+GET {{gw}}/api/sharing/requests?pharmacyId=1
+###
+GET {{gw}}/api/sharing/transfers
+###
+GET {{gw}}/api/sharing/history?requestId=1
+
+### 18. Notifications: user 2, pharmacy 1, pharmacy 2, unread, mark read
+GET {{gw}}/api/notifications/user/2
+###
+GET {{gw}}/api/notifications/pharmacy/1
+###
+GET {{gw}}/api/notifications/unread/2
+###
+PUT {{gw}}/api/notifications/1/read
+
+### 19. Notification preferences (pharmacy 1 turns off low-stock style alerts)
+PUT {{gw}}/api/notifications/preferences/PHARMACY/1
+Content-Type: application/json
+
+{ "stockAlerts": false }

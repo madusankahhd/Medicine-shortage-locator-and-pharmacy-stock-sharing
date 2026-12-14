@@ -1,0 +1,68 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "eureka-server",
+      "request": "launch",
+      "mainClass": "com.pharmacy.eureka.EurekaServerApplication",
+      "projectName": "eureka-server"
+    },
+    {
+      "type": "java",
+      "name": "api-gateway",
+      "request": "launch",
+      "mainClass": "com.pharmacy.gateway.GatewayApplication",
+      "projectName": "api-gateway"
+    },
+    {
+      "type": "java",
+      "name": "user-pharmacy-service",
+      "request": "launch",
+      "mainClass": "com.pharmacy.userpharmacy.UserPharmacyApplication",
+      "projectName": "user-pharmacy-service"
+    },
+    {
+      "type": "java",
+      "name": "medicine-catalogue-service",
+      "request": "launch",
+      "mainClass": "com.pharmacy.medicine.MedicineCatalogueApplication",
+      "projectName": "medicine-catalogue-service"
+    },
+    {
+      "type": "java",
+      "name": "pharmacy-stock-service",
+      "request": "launch",
+      "mainClass": "com.pharmacy.stock.PharmacyStockApplication",
+      "projectName": "pharmacy-stock-service"
+    },
+    {
+      "type": "java",
+      "name": "shortage-locator-service",
+      "request": "launch",
+      "mainClass": "com.pharmacy.locator.ShortageLocatorApplication",
+      "projectName": "shortage-locator-service"
+    },
+    {
+      "type": "java",
+      "name": "stock-sharing-service",
+      "request": "launch",
+      "mainClass": "com.pharmacy.sharing.StockSharingApplication",
+      "projectName": "stock-sharing-service"
+    },
+    {
+      "type": "java",
+      "name": "notification-service",
+      "request": "launch",
+      "mainClass": "com.pharmacy.notification.NotificationApplication",
+      "projectName": "notification-service"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run ALL services",
+      "configurations": ["eureka-server", "api-gateway", "user-pharmacy-service", "medicine-catalogue-service", "pharmacy-stock-service", "shortage-locator-service", "stock-sharing-service", "notification-service"],
+      "stopAll": true
+    }
+  ]
+}

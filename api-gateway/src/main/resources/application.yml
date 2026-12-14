@@ -1,0 +1,50 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        - id: block-internal
+          uri: no://op
+          predicates:
+            - Path=/api/locator/internal/**
+          filters:
+            - SetStatus=403
+        - id: user-pharmacy
+          uri: lb://user-pharmacy-service
+          predicates:
+            - Path=/api/pharmacies/**,/api/auth/**
+        - id: medicine-catalogue
+          uri: lb://medicine-catalogue-service
+          predicates:
+            - Path=/api/medicines/**
+        - id: pharmacy-stock
+          uri: lb://pharmacy-stock-service
+          predicates:
+            - Path=/api/stock/**
+        - id: shortage-locator
+          uri: lb://shortage-locator-service
+          predicates:
+            - Path=/api/locator/**
+        - id: stock-sharing
+          uri: lb://stock-sharing-service
+          predicates:
+            - Path=/api/sharing/**
+        - id: notification
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
