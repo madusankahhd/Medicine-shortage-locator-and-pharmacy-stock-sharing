@@ -419,11 +419,7 @@ function App() {
             Medicines
           </a>
 
-          <a>
-            <span className="nav-icon">▤</span>
-            Categories
-          </a>
-
+         
           <a
             className={currentPage === 'reports' ? 'active' : ''}
             onClick={() => setCurrentPage('reports')}
