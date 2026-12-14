@@ -1,47 +1,46 @@
 
 package com.pharmacy.stocktransfer.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
-@Entity
-@Table(name = "pharmacy_stock")
+@Document(collection = "pharmacy_stock")
 public class PharmacyStock {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "stock_id")
     private Integer stockId;
 
-    @Column(name = "pharmacy_id", nullable = false)
+    @Field("pharmacy_id")
     private Integer pharmacyId;
 
-    @Column(name = "medicine_id", nullable = false)
+    @Field("medicine_id")
     private Integer medicineId;
 
-    @Column(name = "batch_number", length = 50)
+    @Field("batch_number")
     private String batchNumber;
 
-    @Column(name = "total_quantity", nullable = false)
+    @Field("total_quantity")
     @NotNull(message = "Total quantity is required")
     @Min(value = 0, message = "Total quantity cannot be negative")
     private Integer totalQuantity;
 
-    @Column(name = "reserved_quantity")
+    @Field("reserved_quantity")
     @NotNull(message = "Reserved quantity is required")
     @Min(value = 0, message = "Reserved quantity cannot be negative")
     private Integer reservedQuantity = 0;
 
-    @Column(name = "expiry_date")
+    @Field("expiry_date")
     private LocalDate expiryDate;
 
-    @Column(name = "available_for_sharing")
+    @Field("available_for_sharing")
     private Boolean availableForSharing = true;
 
-    // Soft-delete field
-    @Column(name = "active", nullable = false)
+    @Field("active")
     private Boolean active = true;
 
     public PharmacyStock() {
