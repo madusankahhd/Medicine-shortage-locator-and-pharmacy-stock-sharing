@@ -1,63 +1,51 @@
 
 package com.pharmacy.stocktransfer.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "transfer_request")
+@Document(collection = "transfer_request")
 public class TransferRequest {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "request_id")
     private Integer requestId;
 
     @NotNull
-    @Column(name = "requesting_pharmacy_id", nullable = false)
+    @Field("requesting_pharmacy_id")
     private Integer requestingPharmacyId;
 
     @NotNull
-    @Column(name = "supplying_pharmacy_id", nullable = false)
+    @Field("supplying_pharmacy_id")
     private Integer supplyingPharmacyId;
 
     @NotNull
-    @Column(name = "medicine_id", nullable = false)
+    @Field("medicine_id")
     private Integer medicineId;
 
     @NotNull
     @Min(1)
-    @Column(name = "requested_quantity", nullable = false)
+    @Field("requested_quantity")
     private Integer requestedQuantity;
 
-    @Column(name = "request_date")
+    @Field("request_date")
     private LocalDateTime requestDate;
 
-    @Column(name = "status", length = 20)
     private String status = "PENDING";
 
-    @Column(name = "rejection_reason", length = 255)
+    @Field("rejection_reason")
     private String rejectionReason;
 
-    // Stores the exact stock batch reserved for this request
-    @Column(name = "reserved_stock_id")
+    @Field("reserved_stock_id")
     private Integer reservedStockId;
 
-    @PrePersist
-    protected void onCreate() {
-        if (requestDate == null) {
-            requestDate = LocalDateTime.now();
-        }
-
-        if (status == null) {
-            status = "PENDING";
-        }
+    public TransferRequest() {
     }
-
-    // Getters and Setters
 
     public Integer getRequestId() {
         return requestId;
