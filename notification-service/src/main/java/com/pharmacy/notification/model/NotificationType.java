@@ -1,0 +1,5 @@
+package com.pharmacy.notification.model;
+public enum NotificationType {
+    STOCK_REQUEST, TRANSFER_ACCEPTED, TRANSFER_REJECTED, TRANSFER_COMPLETED,
+    MEDICINE_AVAILABLE, LOW_STOCK, OUT_OF_STOCK, EXPIRING_STOCK, SYSTEM
+}
