@@ -1,3 +1,4 @@
+
 # IntelliJ IDEA
 .idea/
 *.iml
@@ -10,14 +11,14 @@ node_modules/
 frontend/node_modules/
 frontend/dist/
 
-# Environment variables
-.env
-.env.*
-!.env.example
-
 # Logs
 *.log
 logs/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 
 # Operating system
 .DS_Store
