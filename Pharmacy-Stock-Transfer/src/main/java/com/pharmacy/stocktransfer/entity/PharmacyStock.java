@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+
 import java.time.LocalDate;
 
 @Document(collection = "pharmacy_stock")
@@ -40,7 +41,7 @@ public class PharmacyStock {
     @Field("available_for_sharing")
     private Boolean availableForSharing = true;
 
-    @Field("active")
+    // Soft-delete field
     private Boolean active = true;
 
     public PharmacyStock() {
