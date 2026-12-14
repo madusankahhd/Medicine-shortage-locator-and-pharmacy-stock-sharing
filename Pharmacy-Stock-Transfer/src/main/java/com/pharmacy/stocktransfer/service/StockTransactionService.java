@@ -5,22 +5,25 @@ import com.pharmacy.stocktransfer.entity.StockTransaction;
 import com.pharmacy.stocktransfer.repository.StockTransactionRepository;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class StockTransactionService {
 
     private final StockTransactionRepository repository;
+    private final MongoSequenceService sequenceService;
 
     public StockTransactionService(
-            StockTransactionRepository repository) {
+            StockTransactionRepository repository,
+            MongoSequenceService sequenceService) {
+
         this.repository = repository;
+        this.sequenceService = sequenceService;
     }
 
     // Record a stock movement
-    @Transactional
     public StockTransaction recordTransaction(
             Integer pharmacyId,
             Integer medicineId,
@@ -47,12 +50,17 @@ public class StockTransactionService {
 
         StockTransaction transaction = new StockTransaction();
 
+        transaction.setTransactionId(
+                sequenceService.generateSequence("stock_transaction")
+        );
+
         transaction.setPharmacyId(pharmacyId);
         transaction.setMedicineId(medicineId);
         transaction.setTransferId(transferId);
         transaction.setStockId(stockId);
         transaction.setTransactionType(transactionType);
         transaction.setQuantity(quantity);
+        transaction.setTransactionDate(LocalDateTime.now());
 
         return repository.save(transaction);
     }
