@@ -1,34 +1,33 @@
 
 package com.pharmacy.stocktransfer.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "stock_transfer")
+@Document(collection = "stock_transfer")
 public class StockTransfer {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "transfer_id")
     private Integer transferId;
 
-    @Column(name = "request_id", nullable = false)
+    @Field("request_id")
     private Integer requestId;
 
-    @Column(name = "batch_number", nullable = false, length = 50)
+    @Field("batch_number")
     private String batchNumber;
 
-    @Column(name = "transfer_quantity", nullable = false)
+    @Field("transfer_quantity")
     private Integer transferQuantity;
 
-    @Column(name = "dispatch_date")
+    @Field("dispatch_date")
     private LocalDateTime dispatchDate;
 
-    @Column(name = "received_date")
+    @Field("received_date")
     private LocalDateTime receivedDate;
 
-    @Column(name = "status")
     private String status = "APPROVED";
 
     public StockTransfer() {
@@ -90,4 +89,3 @@ public class StockTransfer {
         this.status = status;
     }
 }
-
