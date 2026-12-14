@@ -7,10 +7,10 @@ import com.pharmacy.stocktransfer.repository.TransferRequestRepository;
 import com.pharmacy.stocktransfer.repository.StockTransferRepository;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,19 +20,35 @@ public class TransferRequestService {
     private final TransferRequestRepository transferRequestRepository;
     private final PharmacyStockService pharmacyStockService;
     private final StockTransferRepository stockTransferRepository;
+    private final MongoSequenceService sequenceService;
 
     public TransferRequestService(
             TransferRequestRepository transferRequestRepository,
             PharmacyStockService pharmacyStockService,
-            StockTransferRepository stockTransferRepository) {
+            StockTransferRepository stockTransferRepository,
+            MongoSequenceService sequenceService) {
 
         this.transferRequestRepository = transferRequestRepository;
         this.pharmacyStockService = pharmacyStockService;
         this.stockTransferRepository = stockTransferRepository;
+        this.sequenceService = sequenceService;
     }
 
     // Create a new transfer request
     public TransferRequest createRequest(TransferRequest request) {
+
+        request.setRequestId(
+                sequenceService.generateSequence("transfer_request")
+        );
+
+        if (request.getRequestDate() == null) {
+            request.setRequestDate(LocalDateTime.now());
+        }
+
+        if (request.getStatus() == null) {
+            request.setStatus("PENDING");
+        }
+
         return transferRequestRepository.save(request);
     }
 
@@ -57,7 +73,6 @@ public class TransferRequestService {
     }
 
     // Approve a request and reserve the exact FEFO batch
-    @Transactional
     public TransferRequest approveRequest(Integer id) {
 
         TransferRequest request = transferRequestRepository.findById(id)
@@ -106,7 +121,6 @@ public class TransferRequestService {
     }
 
     // Cancel an approved request and release its exact reserved batch
-    @Transactional
     public TransferRequest cancelRequest(Integer id) {
 
         TransferRequest request = transferRequestRepository.findById(id)
