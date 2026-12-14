@@ -7,7 +7,6 @@ import com.pharmacy.stocktransfer.repository.PharmacyStockRepository;
 import com.pharmacy.stocktransfer.repository.StockTransactionRepository;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,18 +19,24 @@ public class PharmacyStockService {
 
     private final PharmacyStockRepository repository;
     private final StockTransactionRepository transactionRepository;
+    private final MongoSequenceService sequenceService;
 
     public PharmacyStockService(
             PharmacyStockRepository repository,
-            StockTransactionRepository transactionRepository) {
+            StockTransactionRepository transactionRepository,
+            MongoSequenceService sequenceService) {
 
         this.repository = repository;
         this.transactionRepository = transactionRepository;
+        this.sequenceService = sequenceService;
     }
 
     // 1. Add new pharmacy stock
-    @Transactional
     public PharmacyStock addStock(PharmacyStock stock) {
+
+        stock.setStockId(
+                sequenceService.generateSequence("pharmacy_stock")
+        );
 
         stock.setActive(true);
 
@@ -48,7 +53,6 @@ public class PharmacyStockService {
     }
 
     // 2. Add stock received through a transfer
-    @Transactional
     public PharmacyStock addReceivedStock(
             PharmacyStock stock,
             Integer transferId) {
@@ -61,8 +65,6 @@ public class PharmacyStockService {
             );
         }
 
-        // Find an existing active batch with the same pharmacy,
-        // medicine and batch number.
         List<PharmacyStock> existingBatches =
                 repository.findByPharmacyIdAndMedicineIdAndActiveTrueOrderByExpiryDateAsc(
                         stock.getPharmacyId(),
@@ -83,7 +85,6 @@ public class PharmacyStockService {
 
         if (matchingBatch.isPresent()) {
 
-            // Update the existing batch instead of inserting a duplicate.
             PharmacyStock existingStock = matchingBatch.get();
 
             existingStock.setTotalQuantity(
@@ -96,7 +97,10 @@ public class PharmacyStockService {
 
         } else {
 
-            // No matching active batch exists, so create a new record.
+            stock.setStockId(
+                    sequenceService.generateSequence("pharmacy_stock")
+            );
+
             stock.setReservedQuantity(0);
             stock.setActive(true);
             stock.setAvailableForSharing(true);
@@ -104,7 +108,6 @@ public class PharmacyStockService {
             savedStock = repository.save(stock);
         }
 
-        // Record only the quantity received in this transfer.
         recordTransaction(
                 savedStock,
                 transferId,
@@ -117,7 +120,6 @@ public class PharmacyStockService {
 
     // 3. Get all active stock
     public List<PharmacyStock> getAllStock() {
-
         return repository.findByActiveTrue();
     }
 
@@ -142,7 +144,6 @@ public class PharmacyStockService {
     }
 
     // 6. Update stock
-    @Transactional
     public PharmacyStock updateStock(
             Integer id,
             PharmacyStock updatedStock) {
@@ -164,7 +165,6 @@ public class PharmacyStockService {
     }
 
     // 7. Soft delete stock
-    @Transactional
     public void deleteStock(Integer id) {
 
         PharmacyStock stock = getStockByIdOrThrow(id);
@@ -204,7 +204,6 @@ public class PharmacyStockService {
     }
 
     // 9. Reserve stock for a transfer request
-    @Transactional
     public PharmacyStock reserveStock(
             Integer pharmacyId,
             Integer medicineId,
@@ -230,16 +229,7 @@ public class PharmacyStockService {
                         stock.getReservedQuantity() + requestedQuantity
                 );
 
-                PharmacyStock savedStock = repository.save(stock);
-
-                recordTransaction(
-                        savedStock,
-                        null,
-                        "OUT",
-                        requestedQuantity
-                );
-
-                return savedStock;
+                return repository.save(stock);
             }
         }
 
@@ -249,7 +239,6 @@ public class PharmacyStockService {
     }
 
     // 10. Complete reserved stock transfer
-    @Transactional
     public PharmacyStock completeReservedTransfer(
             Integer stockId,
             Integer quantity) {
@@ -282,7 +271,6 @@ public class PharmacyStockService {
     }
 
     // 11. Release reserved stock
-    @Transactional
     public void releaseReservedStock(
             Integer stockId,
             Integer quantity) {
@@ -305,14 +293,7 @@ public class PharmacyStockService {
                 stock.getReservedQuantity() - quantity
         );
 
-        PharmacyStock savedStock = repository.save(stock);
-
-        recordTransaction(
-                savedStock,
-                null,
-                "IN",
-                quantity
-        );
+        repository.save(stock);
     }
 
     // 12. Get eligible stock batches using FEFO
@@ -354,13 +335,16 @@ public class PharmacyStockService {
 
         StockTransaction transaction = new StockTransaction();
 
+        transaction.setTransactionId(
+                sequenceService.generateSequence("stock_transaction")
+        );
+
         transaction.setPharmacyId(stock.getPharmacyId());
         transaction.setMedicineId(stock.getMedicineId());
         transaction.setStockId(stock.getStockId());
         transaction.setTransferId(transferId);
         transaction.setTransactionType(transactionType);
         transaction.setQuantity(quantity);
-
         transaction.setTransactionDate(LocalDateTime.now());
 
         transactionRepository.save(transaction);
