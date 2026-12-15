@@ -4,6 +4,7 @@ import './App.css';
 import Login from './components/Login';
 import PharmacyDashboard from './components/PharmacyDashboard';
 import MedicineLocator from './components/MedicineLocator';
+import PharmacyStock from './components/PharmacyStock.jsx';
 
 const API_URL = 'http://localhost:8081/api/medicines';
 
@@ -385,6 +386,15 @@ function App() {
       />
     );
   }
+  // SHOW STOCK MANAGEMENT
+  if (page === 'stock') {
+    return (
+        <StockManagement
+            loginData={loginData}
+            onLogout={handleLogout}
+        />
+    );
+  }
 
   // SHOW MEDICINE CATALOGUE
   return (
@@ -447,6 +457,14 @@ function App() {
           >
             <span className="nav-icon">🏥</span>
             Pharmacy Dashboard
+          </a>
+          {/* STOCK MANAGEMENT */}
+          <a
+              className={page === 'stock' ? 'active' : ''}
+              onClick={() => setPage('stock')}
+          >
+            <span className="nav-icon">📦</span>
+            Stock Management
           </a>
 
           {/* MEDICINE LOCATOR */}
@@ -1082,6 +1100,8 @@ function App() {
             </section>
           </>
         )}
+        {/* PHARMACY STOCK PAGE */}
+        {currentPage === 'stock' && <PharmacyStock medicines={medicines} />}
 
         {/* ADD / EDIT MEDICINE MODAL */}
         {showMedicineForm && (
