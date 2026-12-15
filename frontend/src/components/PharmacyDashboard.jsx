@@ -3,7 +3,7 @@ import "./PharmacyDashboard.css";
 
 const API_BASE_URL = "http://localhost:8081";
 
-function PharmacyDashboard({ loginData, onLogout, onOpenLocator }) {
+function PharmacyDashboard({ loginData, onLogout, onOpenLocator, onBack }) {
     const user = loginData?.user || loginData || {};
     const [pharmacies, setPharmacies] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -130,6 +130,9 @@ function PharmacyDashboard({ loginData, onLogout, onOpenLocator }) {
           </span>
                 </div>
                 <div className="topbar-actions">
+                    <button className="nav-btn" onClick={onBack}>
+                        ← Dashboard
+                    </button>
                     <button className="nav-btn" onClick={onOpenLocator}>
                         Find Medicine
                     </button>

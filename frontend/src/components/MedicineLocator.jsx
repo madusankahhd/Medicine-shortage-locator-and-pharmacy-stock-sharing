@@ -15,7 +15,7 @@ function formatDate(value) {
     return new Date(value).toLocaleString();
 }
 
-function MedicineLocator({ loginData, onBack, onLogout }) {
+function MedicineLocator({ loginData, onBack, onDashboard, onLogout }) {
     const user = loginData?.user || loginData || {};
     const [tab, setTab] = useState("search");
 
@@ -89,6 +89,7 @@ function MedicineLocator({ loginData, onBack, onLogout }) {
                     </span>
                 </div>
                 <div className="topbar-actions">
+                    <button className="nav-btn" onClick={onDashboard}>← Dashboard</button>
                     <button className="nav-btn" onClick={onBack}>Pharmacies</button>
                     <button className="logout-btn" onClick={onLogout}>Logout</button>
                 </div>

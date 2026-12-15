@@ -5,9 +5,6 @@ import Login from './components/Login';
 import PharmacyDashboard from './components/PharmacyDashboard';
 import MedicineLocator from './components/MedicineLocator';
 import StockManagement from './components/PharmacyStock.jsx';
-import StockTransfers from './components/pages/StockTransfers';
-import TransferRequests from './components/pages/TransferRequests';
-import TransactionHistory from './components/pages/TransactionHistory';
 
 const API_URL = 'http://localhost:8081/api/medicines';
 
@@ -374,6 +371,10 @@ function App() {
         <MedicineLocator
             loginData={loginData}
             onBack={() => setPage('pharmacies')}
+            onDashboard={() => {
+              setCurrentPage('dashboard');
+              setPage('catalogue');
+            }}
             onLogout={handleLogout}
         />
     );
@@ -385,6 +386,10 @@ function App() {
         <PharmacyDashboard
             loginData={loginData}
             onOpenLocator={() => setPage('locator')}
+            onBack={() => {
+              setCurrentPage('dashboard');
+              setPage('catalogue');
+            }}
             onLogout={handleLogout}
         />
     );
@@ -483,31 +488,6 @@ function App() {
               <span className="nav-icon">📍</span>
               Medicine Locator
             </a>
-
-            {/* PHARMACY STOCK TRANSFER MODULE */}
-            <a
-              className={currentPage === 'stockTransfers' ? 'active' : ''}
-              onClick={() => setCurrentPage('stockTransfers')}
-            >
-              <span className="nav-icon">🔄</span>
-              Stock Transfers
-            </a>
-
-            <a
-              className={currentPage === 'transferRequests' ? 'active' : ''}
-              onClick={() => setCurrentPage('transferRequests')}
-            >
-              <span className="nav-icon">📋</span>
-              Transfer Requests
-            </a>
-
-            <a
-              className={currentPage === 'transactionHistory' ? 'active' : ''}
-              onClick={() => setCurrentPage('transactionHistory')}
-            >
-              <span className="nav-icon">📊</span>
-              Transaction History
-            </a>
           </nav>
 
           <div className="sidebar-info">
@@ -534,11 +514,6 @@ function App() {
 
         {/* MAIN CONTENT */}
         <main className="main-content">
-
-          {/* PHARMACY STOCK TRANSFER MODULE PAGES */}
-          {currentPage === 'stockTransfers' && <StockTransfers />}
-          {currentPage === 'transferRequests' && <TransferRequests />}
-          {currentPage === 'transactionHistory' && <TransactionHistory />}
 
           {/* DASHBOARD */}
           {currentPage === 'dashboard' && (
