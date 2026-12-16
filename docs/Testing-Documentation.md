@@ -1,5 +1,9 @@
 # Verification guide
 
+**Member 07 · HI Ahamed** ([isnas25](https://github.com/isnas25)) · QA and technical documentation
+
+This contribution covers the [installation guide](Installation-Guide.md), [architecture notes](System-Architecture.md) and verification procedures below. Documentation and focused checks were prepared with AI assistance. Manual end-to-end verification remains separate.
+
 Run these commands from the [repository root](Installation-Guide.md) to execute the focused service tests with Maven.
 
 ```powershell
